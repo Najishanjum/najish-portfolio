@@ -878,7 +878,7 @@ const Certificates = () => {
         >
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {[
-              { label: "Hackathons", value: "12+" },
+              { label: "Hackathons", value: "35+" },
               { label: "Certifications", value: "29+" },
               { label: "Workshops & Meets", value: "10+" },
               { label: "Global Programs", value: "6+" },

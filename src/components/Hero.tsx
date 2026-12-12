@@ -1,39 +1,80 @@
-import { motion } from "framer-motion";
-import { ArrowDown, ArrowUpRight, Clock, CalendarDays, Timer, CloudSun, RefreshCw, Volume2, VolumeX, Sparkles } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Clock,
+  CalendarDays,
+  Timer,
+  CloudSun,
+  RefreshCw,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
-const PORTFOLIO_LAST_UPDATED = "2026-04-05";
+gsap.registerPlugin(ScrollTrigger);
+
+const PORTFOLIO_LAST_UPDATED = new Date(2026, 11, 11); // Dec 11, 2026 -> 1 day ago
 
 function getLastUpdatedText() {
-  const updated = new Date(PORTFOLIO_LAST_UPDATED);
   const now = new Date();
-  const diffMs = now.getTime() - updated.getTime();
-  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const updatedMidnight = new Date(
+    PORTFOLIO_LAST_UPDATED.getFullYear(),
+    PORTFOLIO_LAST_UPDATED.getMonth(),
+    PORTFOLIO_LAST_UPDATED.getDate()
+  );
+  const diffDays = Math.round(
+    (todayMidnight.getTime() - updatedMidnight.getTime()) / (1000 * 60 * 60 * 24)
+  );
   if (diffDays <= 0) return "today";
-  if (diffDays === 1) return "yesterday";
+  if (diffDays === 1) return "1 day ago";
   return `${diffDays}d ago`;
 }
 
 function formatTime(date: Date) {
-  return date.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
+  return date.toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
 }
 
 function formatDate(date: Date) {
-  return date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  return date.toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
 }
 
 interface HeroProps {
   onReplayIntro?: () => void;
+  isReady?: boolean;
 }
 
-export const Hero = ({ onReplayIntro }: HeroProps) => {
+export const Hero = ({ isReady = true }: HeroProps) => {
   const [now, setNow] = useState(new Date());
   const [seconds, setSeconds] = useState(0);
-  const [weather, setWeather] = useState<{ temp: number; condition: string; icon: string } | null>(null);
+  const [weather, setWeather] = useState<{
+    temp: number;
+    condition: string;
+    icon: string;
+  } | null>(null);
   const [locationName, setLocationName] = useState("");
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [isMuted, setIsMuted] = useState(true);
+
+  const sectionRef = useRef<HTMLElement>(null);
+  const contentWrapRef = useRef<HTMLDivElement>(null);
+  const labelRef = useRef<HTMLDivElement>(null);
+  const headlineLine1Ref = useRef<HTMLSpanElement>(null);
+  const headlineLine2Ref = useRef<HTMLSpanElement>(null);
+  const supportRef = useRef<HTMLDivElement>(null);
+  const ctasRef = useRef<HTMLDivElement>(null);
+  const telemetryRef = useRef<HTMLDivElement>(null);
+  const metricsRef = useRef<HTMLDivElement>(null);
+  const hackathonsCountRef = useRef<HTMLSpanElement>(null);
+  const projectsCountRef = useRef<HTMLSpanElement>(null);
+  const commitsCountRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -53,7 +94,11 @@ export const Hero = ({ onReplayIntro }: HeroProps) => {
             body: { lat: latitude, lon: longitude },
           });
           if (error || !data || typeof data.temp !== "number") return;
-          setWeather({ temp: data.temp, condition: data.condition, icon: data.icon });
+          setWeather({
+            temp: data.temp,
+            condition: data.condition,
+            icon: data.icon,
+          });
           setLocationName(data.name);
         } catch {
           // silent fallback
@@ -65,262 +110,343 @@ export const Hero = ({ onReplayIntro }: HeroProps) => {
     );
   }, []);
 
-  const toggleMute = () => {
-    if (videoRef.current) {
-      videoRef.current.muted = !videoRef.current.muted;
-      setIsMuted(videoRef.current.muted);
-    }
-  };
-
-  const [hasPlayedVideo, setHasPlayedVideo] = useState(() => {
-    return typeof window !== "undefined" && sessionStorage.getItem("na_hero_video_played") === "true";
-  });
-
+  // GSAP Foreground Entrance & ScrollTrigger Animation
   useEffect(() => {
-    if (hasPlayedVideo && videoRef.current) {
-      videoRef.current.pause();
-    }
-  }, [hasPlayedVideo]);
+    if (!isReady) return;
 
-  const handleVideoEnded = () => {
-    if (videoRef.current) {
-      videoRef.current.pause();
-    }
-    try {
-      sessionStorage.setItem("na_hero_video_played", "true");
-    } catch {
-      // ignore storage errors
-    }
-    setHasPlayedVideo(true);
-  };
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    const ctx = gsap.context(() => {
+      const revealTargets = [
+        labelRef.current,
+        headlineLine1Ref.current,
+        headlineLine2Ref.current,
+        supportRef.current,
+        ctasRef.current,
+        telemetryRef.current,
+        metricsRef.current,
+      ];
+
+      if (prefersReducedMotion) {
+        gsap.set(revealTargets, { opacity: 1, y: 0 });
+        return;
+      }
+
+      const tl = gsap.timeline({
+        defaults: { ease: "power3.out" },
+      });
+
+      tl.fromTo(
+        labelRef.current,
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.7 },
+        0.35
+      )
+        .fromTo(
+          headlineLine1Ref.current,
+          { opacity: 0, y: 28 },
+          { opacity: 1, y: 0, duration: 0.85 },
+          0.45
+        )
+        .fromTo(
+          headlineLine2Ref.current,
+          { opacity: 0, y: 28 },
+          { opacity: 1, y: 0, duration: 0.85 },
+          0.56
+        )
+        .fromTo(
+          supportRef.current,
+          { opacity: 0, y: 20 },
+          { opacity: 1, y: 0, duration: 0.75 },
+          0.68
+        )
+        .fromTo(
+          ctasRef.current,
+          { opacity: 0, y: 18 },
+          { opacity: 1, y: 0, duration: 0.7 },
+          0.78
+        )
+        .fromTo(
+          telemetryRef.current,
+          { opacity: 0, y: 18 },
+          { opacity: 1, y: 0, duration: 0.75 },
+          0.85
+        )
+        .fromTo(
+          metricsRef.current,
+          { opacity: 0, y: 16 },
+          { opacity: 1, y: 0, duration: 0.7 },
+          0.92
+        );
+
+      // Count-up metrics animation synced with Hero reveal
+      const counterHack = { val: 0 };
+      const counterProj = { val: 0 };
+      const counterComm = { val: 0 };
+
+      tl.to(
+        counterHack,
+        {
+          val: 35,
+          duration: 1.35,
+          ease: "power2.out",
+          onUpdate: () => {
+            if (hackathonsCountRef.current) {
+              hackathonsCountRef.current.textContent = `${Math.round(
+                counterHack.val
+              )}+`;
+            }
+          },
+        },
+        0.95
+      )
+        .to(
+          counterProj,
+          {
+            val: 40,
+            duration: 1.4,
+            ease: "power2.out",
+            onUpdate: () => {
+              if (projectsCountRef.current) {
+                projectsCountRef.current.textContent = `${Math.round(
+                  counterProj.val
+                )}+`;
+              }
+            },
+          },
+          0.98
+        )
+        .to(
+          counterComm,
+          {
+            val: 1.2,
+            duration: 1.45,
+            ease: "power2.out",
+            onUpdate: () => {
+              if (commitsCountRef.current) {
+                commitsCountRef.current.textContent = `${counterComm.val.toFixed(
+                  1
+                )}K+`;
+              }
+            },
+          },
+          1.0
+        );
+
+      // Subtle scroll fade/lift on hero foreground as next section enters
+      if (sectionRef.current && contentWrapRef.current) {
+        gsap.to(contentWrapRef.current, {
+          y: -36,
+          opacity: 0.25,
+          ease: "none",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.9,
+          },
+        });
+      }
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [isReady]);
 
   const mins = Math.floor(seconds / 60);
   const secs = seconds % 60;
   const timeSpentText = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
 
-
   return (
-    <section className="relative min-h-screen w-full bg-[#050505] text-white overflow-hidden flex flex-col justify-between pt-28 pb-12 sm:pt-32 sm:pb-16">
-      {/* Background Subtle Video + Monochrome Texture - Plays once only */}
-      <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-0">
-        {!hasPlayedVideo && (
-          <video
-            ref={videoRef}
-            autoPlay
-            muted={isMuted}
-            playsInline
-            preload="auto"
-            onEnded={handleVideoEnded}
-            aria-hidden="true"
-            className="w-full h-full object-cover opacity-[0.14] scale-105 filter grayscale contrast-125"
-          >
-            <source src="/videos/intro2.mp4" type="video/mp4" />
-            <source src="/videos/into.mp4" type="video/mp4" />
-            <source src="/videos/intro.mp4" type="video/mp4" />
-          </video>
-        )}
-        {/* Radial Dark Gradient Overlays */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#050505] via-transparent to-[#050505]" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#050505] via-transparent to-[#050505]" />
-        <div className="absolute -top-40 right-[-10%] w-[600px] h-[600px] bg-[#246BFD]/10 rounded-full blur-[140px] pointer-events-none" />
-        <div className="absolute -bottom-40 left-[-10%] w-[500px] h-[500px] bg-[#246BFD]/8 rounded-full blur-[140px] pointer-events-none" />
+    <section
+      ref={sectionRef}
+      aria-label="Hero Section"
+      className="relative min-h-screen w-full text-white overflow-hidden flex flex-col justify-between pt-28 pb-10 sm:pt-32 sm:pb-14"
+    >
+      {/* Technical Top Corner Metadata */}
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex items-center justify-between font-mono text-[11px] text-[#A0A0A0]/70 tracking-wider select-none">
+        <span>+ 19.0760° N, 72.8777° E</span>
+        <span className="hidden sm:inline">[ NAJISH ANJUM // 2026 ]</span>
       </div>
 
-      {/* Decorative Technical Crosshairs & Subtle Lines */}
-      <div className="absolute top-28 left-6 sm:left-12 font-mono text-[11px] text-[#9A9CA3]/40 select-none hidden md:block">
-        + 19.0760° N, 72.8777° E
-      </div>
-      <div className="absolute top-28 right-6 sm:right-12 font-mono text-[11px] text-[#9A9CA3]/40 select-none hidden md:block">
-        [ SYS: ONLINE / 2026 ]
-      </div>
+      {/* Main Foreground Hero Content */}
+      <div
+        ref={contentWrapRef}
+        className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1 flex flex-col justify-center py-10 sm:py-14 will-change-transform"
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-end">
+          {/* Left & Center Focal Column */}
+          <div className="lg:col-span-8 space-y-6">
+            {/* Top Label */}
+            <div ref={labelRef} className="opacity-0 flex items-center gap-3">
+              <span className="h-[1px] w-7 bg-[#A0A0A0]/60" />
+              <span className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.26em] text-[#A0A0A0]">
+                DIGITAL CREATOR / DEVELOPER
+              </span>
+            </div>
 
-      {/* Audio Ambient Control */}
-      {!hasPlayedVideo && (
-        <button
-          onClick={toggleMute}
-          type="button"
-          className="absolute top-24 right-4 sm:top-28 sm:right-8 z-30 flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0B0D10]/80 border border-[#252830] font-mono text-xs text-[#9A9CA3] hover:text-white hover:border-[#246BFD] backdrop-blur-md transition-colors"
-          title={isMuted ? "Unmute Ambient Intro" : "Mute Intro"}
-        >
-          {isMuted ? (
-            <>
-              <VolumeX className="w-3.5 h-3.5 text-[#9A9CA3]" />
-              <span className="hidden sm:inline">SOUND OFF</span>
-            </>
-          ) : (
-            <>
-              <Volume2 className="w-3.5 h-3.5 text-[#246BFD]" />
-              <span className="text-[#246BFD] font-bold">SOUND ON</span>
-            </>
-          )}
-        </button>
-      )}
-
-      {/* Main Content Area */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1 flex flex-col justify-center">
-        {/* Oversized Ultra-Bold Condensed Headline matching exact image typography & 3-line layout */}
-        <div className="w-full">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 lg:gap-8">
-            <h1 className="editorial-hero-title text-white select-none flex flex-col">
-              <motion.span
-                initial={{ opacity: 0, y: 35, filter: "blur(6px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-                className="block text-white"
+            {/* Main Hero Headline */}
+            <h1
+              className="font-grotesk font-bold uppercase tracking-[-0.035em] leading-[0.95] text-[clamp(2.75rem,7.2vw,6.25rem)] text-white select-none"
+              style={{
+                textShadow:
+                  "0 4px 28px rgba(5, 5, 5, 0.92), 0 1px 12px rgba(5, 5, 5, 0.85)",
+              }}
+            >
+              <span ref={headlineLine1Ref} className="block opacity-0">
+                BUILDING
+              </span>
+              <span
+                ref={headlineLine2Ref}
+                className="block opacity-0 text-[#F2F2F2]"
+                style={{
+                  textShadow: "0 10px 40px rgba(0, 0, 0, 0.7)",
+                }}
               >
-                Building <span className="italic font-normal">intelligent</span>
-              </motion.span>
-              <motion.span
-                initial={{ opacity: 0, y: 35, filter: "blur(6px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                className="block text-white"
-              >
-                products that <span className="italic font-normal text-[#246BFD]">solve real</span>
-              </motion.span>
-              <motion.span
-                initial={{ opacity: 0, y: 35, filter: "blur(6px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                className="block"
-              >
-                <span className="text-white">problems with</span> <span className="text-[#246BFD]">code.</span>
-              </motion.span>
+                WHAT&apos;S NEXT.
+              </span>
             </h1>
 
-            {/* Right side magazine tagline from design */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.45 }}
-              className="hidden md:flex flex-col justify-end pb-3 sm:pb-4 border-l border-[#252830] pl-6 max-w-xs lg:max-w-sm self-end mb-2"
-            >
-              <p className="font-mono text-xs sm:text-sm text-[#9A9CA3] leading-relaxed">
-                Transforming complex algorithms and decentralized protocols into intuitive, resilient digital products.
+            {/* Supporting Role Line & Intro */}
+            <div ref={supportRef} className="opacity-0 space-y-3 max-w-xl">
+              <p className="font-mono text-xs sm:text-sm uppercase tracking-[0.14em] text-[#A0A0A0]">
+                AI/ML Developer · Full-Stack Developer · Web3 Builder
               </p>
-            </motion.div>
-          </div>
-        </div>
 
-        {/* Narrative & Profile Overview Spread */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.7 }}
-          className="mt-8 sm:mt-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end"
-        >
-          {/* Supporting Statement & Bio */}
-          <div className="lg:col-span-7 space-y-6">
-            <p className="text-base sm:text-xl text-[#F7F7F7] font-sans font-normal leading-relaxed max-w-2xl">
-              Hello, I'm <strong className="text-white font-bold">Najish Anjum</strong> — a B.Tech Computer Science student specializing in Artificial Intelligence &amp; Machine Learning, Team Lead at <span className="text-[#4D8DFF] font-medium">Team ILM Tech</span>, and <span className="text-[#4D8DFF] font-medium">Stellar India Ambassador</span>.
-            </p>
+              <p className="font-inter text-base sm:text-lg text-[#F2F2F2]/90 leading-relaxed font-normal">
+                I build intelligent products, explore emerging technologies, and turn ideas into real-world applications.
+              </p>
+            </div>
 
-            {/* CTAs */}
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            {/* Functional Monochrome CTA Buttons */}
+            <div
+              ref={ctasRef}
+              className="opacity-0 flex flex-wrap items-center gap-3.5 sm:gap-4 pt-2"
+            >
               <a
                 href="#projects"
-                className="editorial-btn-primary group"
+                className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-white text-[#050505] px-7 py-3.5 font-grotesk font-semibold text-sm tracking-wide transition-all duration-300 hover:bg-[#F2F2F2] hover:-translate-y-0.5 shadow-[0_12px_35px_-10px_rgba(255,255,255,0.28)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
               >
-                <span>EXPLORE PROJECTS</span>
-                <ArrowDown className="w-4 h-4 group-hover:translate-y-1 transition-transform" />
+                <span>Explore My Work</span>
+                <ArrowDown className="w-4 h-4 transition-transform duration-300 group-hover:translate-y-0.5" />
               </a>
 
               <a
                 href="#contact"
-                className="editorial-btn-secondary group"
+                className="group inline-flex items-center justify-center gap-2 rounded-full border border-[#383838] bg-[#111111]/80 backdrop-blur-md text-[#F2F2F2] px-7 py-3.5 font-grotesk font-medium text-sm tracking-wide transition-all duration-300 hover:border-white hover:bg-[#1A1A1A] hover:text-white hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
               >
-                <span>LET'S CONNECT</span>
-                <ArrowUpRight className="w-4 h-4 text-[#9A9CA3] group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                <span>Let&apos;s Connect</span>
+                <ArrowUpRight className="w-4 h-4 text-[#A0A0A0] transition-transform duration-300 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
 
               <a
                 href="/resume/Najish_Anjum_Resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-3 font-mono text-xs font-semibold tracking-wider text-[#9A9CA3] hover:text-[#4D8DFF] transition-colors underline underline-offset-4 flex items-center gap-1.5"
+                className="inline-flex items-center gap-1.5 px-3 py-2 font-mono text-xs uppercase tracking-wider text-[#A0A0A0] hover:text-white transition-colors underline underline-offset-4 decoration-[#383838] hover:decoration-white"
               >
-                <span>VIEW RESUME</span>
+                <span>Resume</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </a>
             </div>
           </div>
 
-          {/* Quick Technical Telemetry Card */}
-          <div className="lg:col-span-5 flex flex-col gap-3">
-            <div className="p-5 rounded-2xl bg-[#0B0D10] border border-[#252830] backdrop-blur-md">
-              <div className="flex items-center justify-between pb-3 border-b border-[#252830]/80">
-                <span className="font-mono text-xs uppercase tracking-widest text-[#246BFD] flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#246BFD] inline-block" />
+          {/* Right Column: Subtle Monochrome Telemetry Card */}
+          <div
+            ref={telemetryRef}
+            className="opacity-0 lg:col-span-4 flex flex-col gap-3"
+          >
+            <div className="card-sheen p-5 rounded-2xl bg-[#080808]/85 border border-[#1A1A1A] backdrop-blur-md shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] hover:border-white/25 transition-colors duration-300">
+              <div className="flex items-center justify-between pb-3 border-b border-[#1A1A1A]">
+                <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#F2F2F2] flex items-center gap-2">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-60" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
+                  </span>
                   LIVE TELEMETRY
                 </span>
-                <span className="font-mono text-[11px] text-[#9A9CA3]">
-                  INDIA
+                <span className="font-mono text-[11px] text-[#A0A0A0]">
+                  IN · IST
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 pt-3">
-                <div className="flex items-center gap-2 text-xs font-mono text-[#F7F7F7]">
-                  <Clock className="w-3.5 h-3.5 text-[#246BFD]" />
+              <div className="grid grid-cols-2 gap-3 pt-3.5">
+                <div className="flex items-center gap-2 text-xs font-mono text-[#F2F2F2]">
+                  <Clock className="w-3.5 h-3.5 text-[#A0A0A0]" />
                   <span>{formatTime(now)}</span>
                 </div>
-                <div className="flex items-center gap-2 text-xs font-mono text-[#F7F7F7]">
-                  <CalendarDays className="w-3.5 h-3.5 text-[#246BFD]" />
+                <div className="flex items-center gap-2 text-xs font-mono text-[#F2F2F2]">
+                  <CalendarDays className="w-3.5 h-3.5 text-[#A0A0A0]" />
                   <span>{formatDate(now)}</span>
                 </div>
                 {weather && (
-                  <div className="flex items-center gap-2 text-xs font-mono text-[#F7F7F7] col-span-2">
-                    <CloudSun className="w-3.5 h-3.5 text-[#4D8DFF]" />
-                    <span>{weather.temp}°C {weather.condition}{locationName ? ` · ${locationName}` : ""}</span>
+                  <div className="flex items-center gap-2 text-xs font-mono text-[#F2F2F2] col-span-2">
+                    <CloudSun className="w-3.5 h-3.5 text-[#A0A0A0]" />
+                    <span>
+                      {weather.temp}°C {weather.condition}
+                      {locationName ? ` · ${locationName}` : ""}
+                    </span>
                   </div>
                 )}
-                <div className="flex items-center gap-2 text-xs font-mono text-[#9A9CA3]">
-                  <Timer className="w-3.5 h-3.5 text-[#246BFD]" />
+                <div className="flex items-center gap-2 text-xs font-mono text-[#A0A0A0]">
+                  <Timer className="w-3.5 h-3.5 text-[#A0A0A0]" />
                   <span>{timeSpentText} session</span>
                 </div>
-                <div className="flex items-center gap-2 text-xs font-mono text-[#9A9CA3]">
-                  <RefreshCw className="w-3.5 h-3.5 text-[#246BFD]" />
+                <div className="flex items-center gap-2 text-xs font-mono text-[#A0A0A0]">
+                  <RefreshCw className="w-3.5 h-3.5 text-[#A0A0A0]" />
                   <span>Upd: {getLastUpdatedText()}</span>
                 </div>
               </div>
             </div>
 
-            {/* Verified Credentials Monospace Banner */}
-            <div className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-[#0B0D10]/60 border border-[#252830] font-mono text-[11px] text-[#9A9CA3]">
-              <span className="text-[#F7F7F7]">ROLES:</span>
-              <span>AI/ML · FULL-STACK · WEB3 · OPEN SOURCE</span>
+            <div className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-[#080808]/75 border border-[#1A1A1A] font-mono text-[11px] text-[#A0A0A0]">
+              <span className="text-[#F2F2F2]">NAJISH ANJUM</span>
+              <span>STELLAR INDIA AMBASSADOR</span>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
 
-      {/* Hero Bottom Ticker & Metrics Strip */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full mt-12 pt-6 border-t border-[#252830]/80">
+      {/* Bottom Monochrome Metrics Strip */}
+      <div
+        ref={metricsRef}
+        className="opacity-0 relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-6 border-t border-[#1A1A1A]"
+      >
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-          <div className="border-l-2 border-[#246BFD] pl-4">
-            <div className="font-display text-3xl sm:text-4xl text-white tracking-tight">12+</div>
-            <div className="font-mono text-xs uppercase tracking-wider text-[#9A9CA3] mt-0.5">
+          <div className="border-l border-[#383838] pl-4 hover:border-white transition-colors duration-300">
+            <div className="font-grotesk font-bold text-2xl sm:text-3xl text-white tracking-tight">
+              <span ref={hackathonsCountRef}>35+</span>
+            </div>
+            <div className="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0] mt-0.5">
               Hackathons &amp; Sprints
             </div>
           </div>
 
-          <div className="border-l-2 border-[#246BFD] pl-4">
-            <div className="font-display text-3xl sm:text-4xl text-white tracking-tight">10+</div>
-            <div className="font-mono text-xs uppercase tracking-wider text-[#9A9CA3] mt-0.5">
+          <div className="border-l border-[#383838] pl-4 hover:border-white transition-colors duration-300">
+            <div className="font-grotesk font-bold text-2xl sm:text-3xl text-white tracking-tight">
+              <span ref={projectsCountRef}>40+</span>
+            </div>
+            <div className="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0] mt-0.5">
               Shipped Projects
             </div>
           </div>
 
-          <div className="border-l-2 border-[#246BFD] pl-4">
-            <div className="font-display text-3xl sm:text-4xl text-white tracking-tight">1.2K+</div>
-            <div className="font-mono text-xs uppercase tracking-wider text-[#9A9CA3] mt-0.5">
+          <div className="border-l border-[#383838] pl-4 hover:border-white transition-colors duration-300">
+            <div className="font-grotesk font-bold text-2xl sm:text-3xl text-white tracking-tight">
+              <span ref={commitsCountRef}>1.2K+</span>
+            </div>
+            <div className="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0] mt-0.5">
               Open-Source Commits
             </div>
           </div>
 
-          <div className="border-l-2 border-[#246BFD] pl-4">
-            <div className="font-display text-3xl sm:text-4xl text-white tracking-tight">STELLAR</div>
-            <div className="font-mono text-xs uppercase tracking-wider text-[#9A9CA3] mt-0.5">
-              India Ambassador
+          <div className="border-l border-[#383838] pl-4">
+            <div className="font-grotesk font-bold text-2xl sm:text-3xl text-white tracking-tight">
+              TEAM ILM
+            </div>
+            <div className="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0] mt-0.5">
+              Founder &amp; Lead
             </div>
           </div>
         </div>

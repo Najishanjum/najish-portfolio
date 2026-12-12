@@ -18,6 +18,7 @@ import { IntroAnimation } from "@/components/IntroAnimation";
 import { ViewCounter } from "@/components/ViewCounter";
 import { NAChatBot } from "@/components/NAChatBot";
 import { VoiceIntro } from "@/components/VoiceIntro";
+import { ScrollSectionChoreography } from "@/components/ScrollSectionChoreography";
 
 const Index = () => {
   const [showIntro, setShowIntro] = useState(() => {
@@ -55,19 +56,21 @@ const Index = () => {
       {showIntro && <IntroAnimation onComplete={handleCompleteIntro} />}
       <div className={`relative z-10 min-h-screen bg-transparent text-white ${showIntro ? 'opacity-0' : 'opacity-100'} transition-opacity duration-500`}>
         <Navigation onReplayIntro={handleReplayIntro} />
-        <Hero onReplayIntro={handleReplayIntro} />
-        <About />
-        <Projects />
-        <Experience />
-        <TechStack />
-        <GitHubActivity />
-        <FeaturedVideo />
-        <Gallery />
-        <Devcon8India />
-        <Testimonials />
-        <VisitingCard />
-        <Contact />
-        <Footer />
+        <Hero onReplayIntro={handleReplayIntro} isReady={!showIntro} />
+        <ScrollSectionChoreography isReady={!showIntro}>
+          <About />
+          <Projects />
+          <Experience />
+          <TechStack />
+          <GitHubActivity />
+          <FeaturedVideo />
+          <Gallery />
+          <Devcon8India />
+          <Testimonials />
+          <VisitingCard />
+          <Contact />
+          <Footer />
+        </ScrollSectionChoreography>
         <ViewCounter />
         <NAChatBot />
         <VoiceIntro />

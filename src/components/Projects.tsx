@@ -199,9 +199,11 @@ export const Projects = () => {
               const globalIndex = currentPairIndex * 2 + idx + 1;
 
               return (
-                <article
+                <motion.article
                   key={project.id}
-                  className="rounded-2xl sm:rounded-3xl overflow-hidden border border-[#252830] bg-[#0B0D10] hover:border-[#246BFD]/50 transition-all duration-300 shadow-[0_10px_30px_rgba(0,0,0,0.5)] flex flex-col group"
+                  whileHover={{ y: -6 }}
+                  transition={{ type: "spring", stiffness: 260, damping: 22 }}
+                  className="card-sheen rounded-2xl sm:rounded-3xl overflow-hidden border border-[#252830] bg-[#0B0D10]/95 hover:border-[#246BFD]/50 transition-colors duration-300 shadow-[0_10px_30px_rgba(0,0,0,0.5)] flex flex-col group"
                 >
                   {/* Reduced Media Box */}
                   <div className="relative rounded-t-2xl sm:rounded-t-3xl overflow-hidden bg-[#050505] aspect-[16/10] border-b border-[#252830]">
@@ -305,7 +307,7 @@ export const Projects = () => {
                       </div>
                     </div>
                   </div>
-                </article>
+                </motion.article>
               );
             })}
           </motion.div>

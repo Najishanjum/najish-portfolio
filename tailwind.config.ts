@@ -83,6 +83,9 @@ export default {
         },
       },
       fontFamily: {
+        poster: ['"Anton"', "Impact", "sans-serif"],
+        grotesk: ['"Space Grotesk"', "sans-serif"],
+        inter: ["Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
         display: ['"DM Serif Display"', "Georgia", "serif"],
         serif: ['"DM Serif Display"', "Georgia", "serif"],
         sans: ["Manrope", "-apple-system", "BlinkMacSystemFont", "sans-serif"],

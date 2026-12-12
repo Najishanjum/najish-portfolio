@@ -52,19 +52,19 @@ export const IntroAnimation = ({ onComplete }: IntroAnimationProps) => {
             transition={{ duration: 0.4 }}
             className="text-center mb-8"
           >
-            <div className="font-display text-5xl sm:text-7xl tracking-tight text-white mb-2">
-              &lt;NA <span className="text-[#246BFD]">/&gt;</span>
+            <div className="font-grotesk font-bold text-5xl sm:text-7xl tracking-tight text-white mb-2">
+              &lt;NA <span className="text-[#A0A0A0]">/&gt;</span>
             </div>
-            <p className="font-mono text-xs uppercase tracking-widest text-[#9A9CA3]">
+            <p className="font-mono text-xs uppercase tracking-widest text-[#A0A0A0]">
               NAJISH ANJUM &middot; PORTFOLIO 2026
             </p>
           </motion.div>
 
           {/* Progress Bar Container */}
           <div className="w-64 sm:w-80 space-y-2">
-            <div className="h-1 w-full bg-[#12151B] rounded-full overflow-hidden border border-[#252830]">
+            <div className="h-1 w-full bg-[#111111] rounded-full overflow-hidden border border-[#1A1A1A]">
               <motion.div
-                className="h-full bg-[#246BFD]"
+                className="h-full bg-white"
                 style={{
                   width: `${progress}%`,
                   transition: "width 0.05s linear",
@@ -72,8 +72,8 @@ export const IntroAnimation = ({ onComplete }: IntroAnimationProps) => {
               />
             </div>
 
-            <div className="flex items-center justify-between font-mono text-[11px] text-[#9A9CA3]">
-              <span className="text-[#246BFD] font-bold">{Math.round(progress)}%</span>
+            <div className="flex items-center justify-between font-mono text-[11px] text-[#A0A0A0]">
+              <span className="text-white font-bold">{Math.round(progress)}%</span>
               <span>INITIALIZING SYSTEM...</span>
             </div>
           </div>

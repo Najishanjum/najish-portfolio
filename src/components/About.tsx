@@ -128,10 +128,10 @@ export const About = () => {
               {pillars.map((pillar) => (
                 <div
                   key={pillar.title}
-                  className="p-3.5 sm:p-4 rounded-xl bg-[#12151B] border border-[#252830] hover:border-[#246BFD]/50 transition-all duration-300 group"
+                  className="card-sheen p-3.5 sm:p-4 rounded-xl bg-[#12151B]/90 border border-[#252830] hover:border-[#246BFD]/50 hover:-translate-y-1 transition-all duration-300 group"
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <div className="w-8 h-8 rounded-lg bg-[#246BFD]/10 border border-[#246BFD]/20 flex items-center justify-center text-[#4D8DFF] group-hover:bg-[#246BFD] group-hover:text-white transition-colors">
+                    <div className="w-8 h-8 rounded-lg bg-[#246BFD]/10 border border-[#246BFD]/20 flex items-center justify-center text-[#4D8DFF] group-hover:bg-[#246BFD] group-hover:text-white group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300">
                       <pillar.icon className="w-4 h-4" />
                     </div>
                     <span className="font-mono text-[9px] uppercase tracking-widest text-[#246BFD]">

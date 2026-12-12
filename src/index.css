@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -84,12 +84,12 @@
 
   html {
     scroll-behavior: smooth;
-    background-color: #07080a;
+    background-color: #050505;
     overflow-x: clip;
   }
 
   body {
-    background-color: #07080a;
+    background-color: #050505;
     color: var(--text-primary);
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
@@ -362,17 +362,93 @@
   50% { opacity: 0.85; transform: scale(1.02); }
 }
 
-.animate-pulse-subtle {
-  animation: pulse-subtle 4s ease-in-out infinite;
+  .animate-pulse-subtle {
+    animation: pulse-subtle 4s ease-in-out infinite;
+  }
+
+  /* Subtle diagonal light-sheen sweep on card hover */
+  .card-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-110%) skewX(-18deg);
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.06) 50%,
+      transparent 100%
+    );
+    transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .card-sheen:hover::after {
+    transform: translateX(120%) skewX(-18deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-sheen::after {
+      display: none;
+    }
+  }
+
+/* ============================================================
+   PURE-BLACK TECH STACK MARQUEE
+   ============================================================ */
+@keyframes tech-marquee-rtl {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes tech-marquee-ltr {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.tech-marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  animation: tech-marquee-rtl 40s linear infinite;
+}
+
+.tech-marquee-track-ltr {
+  animation-name: tech-marquee-ltr;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tech-marquee-viewport:hover .tech-marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-marquee-track {
+    animation: none;
+  }
 }
 
 /* ============================================================
-   GLOBAL TOPOGRAPHIC BACKGROUND TRANSPARENCY OVERRIDES
+   GLOBAL CONTINUOUS BACKGROUND TRANSPARENCY OVERRIDES
    Ensures sections let the continuous background shine through
    ============================================================ */
 html,
 body {
-  background-color: #07080a !important;
+  background-color: #050505 !important;
 }
 
 #root {
@@ -385,5 +461,9 @@ main,
 div.min-h-screen {
   background-color: transparent !important;
   background-image: none !important;
+}
+
+section.tech-stack-pure-black {
+  background-color: #000000 !important;
 }
 
