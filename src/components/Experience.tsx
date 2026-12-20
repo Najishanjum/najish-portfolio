@@ -38,6 +38,18 @@ import certParanox from "@/assets/cert-paranox.png";
 import certTechfestIitb from "@/assets/cert-techfest-iitb.png";
 import passStellarMastery from "@/assets/pass-stellar-mastery.jpg";
 
+interface SubExperienceEntry {
+  num: string;
+  role: string;
+  organization: string;
+  period: string;
+  category: string;
+  location: string;
+  description: string;
+  skills: string[];
+  logo?: string;
+}
+
 interface ExperienceItem {
   id: string;
   num: string;
@@ -52,6 +64,7 @@ interface ExperienceItem {
   logo?: string;
   link?: string;
   images?: string[];
+  subEntries?: SubExperienceEntry[];
 }
 
 const experiences: ExperienceItem[] = [
@@ -171,60 +184,77 @@ const experiences: ExperienceItem[] = [
     ],
   },
   {
-    id: "gssoc",
+    id: "open-source-campus-leadership",
     num: "08",
-    role: "Open-Source Contributor",
-    organization: "GirlScript Summer of Code",
-    period: "Jul 2025 — Sep 2025",
-    category: "OPEN SOURCE PROGRAM",
-    location: "Remote, India",
-    description: "Resolved live repository issues, built responsive components, and completed milestones under open-source mentorship.",
-    responsibilities: [],
-    skills: ["Open Source", "TypeScript", "React", "Git"],
-    logo: gssocLogo,
-    images: [gssocLogo],
-  },
-  {
-    id: "osci",
-    num: "09",
-    role: "Contributor '25 · Core Team · Campus Lead '26",
-    organization: "Open Source Connect Global (OSCI)",
+    role: "Open-Source Contributor & Campus Leadership",
+    organization: "GSSOC · OSCI · ParanoX 2.0 · Techfest IIT Bombay",
     period: "Jul 2025 — Present",
-    category: "COMMUNITY & OPEN SOURCE",
-    location: "Jabalpur, India · Remote",
-    description: "Progressed to Core Team Member and Campus Lead for 2026, driving student developer engagement.",
+    category: "OPEN SOURCE • COMMUNITY • TECH EVENTS",
+    location: "Remote · Jabalpur, India",
+    description:
+      "Combined open-source engineering contributions, global community leadership, and national campus ambassadorships across four developer ecosystems.",
     responsibilities: [],
-    skills: ["Leadership", "Community Growth", "Open Source"],
-    logo: osciLogo,
-    images: [osciProfile, certOsci],
-  },
-  {
-    id: "paranox",
-    num: "10",
-    role: "Campus Ambassador",
-    organization: "TechX Ninjas (ParanoX 2.0)",
-    period: "Sep 2025 — Present",
-    category: "LEADERSHIP & EVENTS",
-    location: "India",
-    description: "Promoted national hackathon participation, driving registrations and coordinating student builder teams for ParanoX 2.0.",
-    responsibilities: [],
-    skills: ["Leadership", "Community Engagement"],
-    logo: paranoxLogo,
-    images: [certParanox],
-  },
-  {
-    id: "techfest",
-    num: "11",
-    role: "College Ambassador",
-    organization: "Techfest, IIT Bombay",
-    period: "Aug 2025 — Oct 2025",
-    category: "TECH EVENTS & OUTREACH",
-    location: "Remote · Jabalpur",
-    description: "Represented Asia's largest science and technology festival at campus level, inspiring student participation in competitions.",
-    responsibilities: [],
-    skills: ["Event Outreach", "Leadership"],
-    logo: techfestLogo,
-    images: [certTechfestIitb],
+    skills: [
+      "Open Source",
+      "TypeScript",
+      "React",
+      "Git",
+      "Leadership",
+      "Community Growth",
+      "Event Outreach",
+    ],
+    logo: gssocLogo,
+    images: [gssocLogo, osciProfile, certOsci, certParanox, certTechfestIitb],
+    subEntries: [
+      {
+        num: "08A",
+        role: "Open-Source Contributor",
+        organization: "GirlScript Summer of Code",
+        period: "Jul 2025 — Sep 2025",
+        category: "OPEN SOURCE PROGRAM",
+        location: "Remote, India",
+        description:
+          "Resolved live repository issues, built responsive components, and completed milestones under open-source mentorship.",
+        skills: ["Open Source", "TypeScript", "React", "Git"],
+        logo: gssocLogo,
+      },
+      {
+        num: "08B",
+        role: "Contributor '25 · Core Team · Campus Lead '26",
+        organization: "Open Source Connect Global (OSCI)",
+        period: "Jul 2025 — Present",
+        category: "COMMUNITY & OPEN SOURCE",
+        location: "Jabalpur, India · Remote",
+        description:
+          "Progressed to Core Team Member and Campus Lead for 2026, driving student developer engagement.",
+        skills: ["Leadership", "Community Growth", "Open Source"],
+        logo: osciLogo,
+      },
+      {
+        num: "08C",
+        role: "Campus Ambassador",
+        organization: "TechX Ninjas (ParanoX 2.0)",
+        period: "Sep 2025 — Present",
+        category: "LEADERSHIP & EVENTS",
+        location: "India",
+        description:
+          "Promoted national hackathon participation, driving registrations and coordinating student builder teams for ParanoX 2.0.",
+        skills: ["Leadership", "Community Engagement"],
+        logo: paranoxLogo,
+      },
+      {
+        num: "08D",
+        role: "College Ambassador",
+        organization: "Techfest, IIT Bombay",
+        period: "Aug 2025 — Oct 2025",
+        category: "TECH EVENTS & OUTREACH",
+        location: "Remote · Jabalpur",
+        description:
+          "Represented Asia's largest science and technology festival at campus level, inspiring student participation in competitions.",
+        skills: ["Event Outreach", "Leadership"],
+        logo: techfestLogo,
+      },
+    ],
   },
 ];
 
@@ -306,6 +336,58 @@ const ExperienceCardItem = ({ exp, index, onOpenImage }: ExperienceCardProps) =>
             </span>
           ))}
         </div>
+
+        {/* Grouped Program Entries inside Unified Card */}
+        {exp.subEntries && exp.subEntries.length > 0 && (
+          <div className="mt-6 pt-5 border-t border-[#252830]/80 grid grid-cols-1 md:grid-cols-2 gap-4">
+            {exp.subEntries.map((entry) => (
+              <div
+                key={entry.num}
+                className="rounded-xl bg-[#07090D] border border-[#252830] p-4 space-y-2.5 hover:border-[#246BFD]/40 transition-colors"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono">
+                  <span className="text-[#246BFD] font-bold uppercase tracking-wider">
+                    {entry.num} // {entry.category}
+                  </span>
+                  <span className="text-[#9A9CA3]">{entry.period}</span>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  {entry.logo && (
+                    <img
+                      src={entry.logo}
+                      alt={entry.organization}
+                      className="w-8 h-8 rounded-lg object-cover border border-[#252830] shrink-0 mt-0.5"
+                    />
+                  )}
+                  <div>
+                    <h4 className="font-display text-lg sm:text-xl text-white tracking-tight">
+                      {entry.role}
+                    </h4>
+                    <p className="font-sans text-xs font-semibold text-[#F7F7F7] mt-0.5">
+                      {entry.organization}
+                      <span className="text-[#9A9CA3] font-normal font-mono ml-2">
+                        &middot; {entry.location}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+
+                <p className="text-xs text-[#9A9CA3] font-sans leading-relaxed">
+                  {entry.description}
+                </p>
+
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {entry.skills.map((skill) => (
+                    <span key={skill} className="editorial-tag text-[10px]">
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Undercards: All Images Displayed Under Each Experience */}

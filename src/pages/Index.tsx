@@ -16,7 +16,6 @@ import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
 import { IntroAnimation } from "@/components/IntroAnimation";
 import { ViewCounter } from "@/components/ViewCounter";
-import { NAChatBot } from "@/components/NAChatBot";
 import { VoiceIntro } from "@/components/VoiceIntro";
 import { ScrollSectionChoreography } from "@/components/ScrollSectionChoreography";
 
@@ -72,7 +71,6 @@ const Index = () => {
           <Footer />
         </ScrollSectionChoreography>
         <ViewCounter />
-        <NAChatBot />
         <VoiceIntro />
       </div>
     </>

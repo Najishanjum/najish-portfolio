@@ -7,6 +7,7 @@ import { AnimatePresence } from "framer-motion";
 import { CinematicBackground } from "@/components/CinematicBackground";
 import { ScrollProgressBar } from "@/components/ScrollProgressBar";
 import { PageTransition } from "@/components/PageTransition";
+import { NAChatBot } from "@/components/NAChatBot";
 import Index from "./pages/Index";
 import Hackathons from "./pages/Hackathons";
 import Certificates from "./pages/Certificates";
@@ -76,6 +77,7 @@ const App = () => (
       <CinematicBackground />
       <BrowserRouter>
         <AnimatedRoutes />
+        <NAChatBot />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

@@ -147,13 +147,13 @@ export const NAChatBot = () => {
       <AnimatePresence>
         {!isOpen && (
           <motion.button
-            initial={{ scale: 0, opacity: 0 }}
+            initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0, opacity: 0 }}
+            exit={{ scale: 0.85, opacity: 0 }}
             whileHover={{ scale: 1.08 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-24 right-6 z-50 w-14 h-14 rounded-full bg-[#0B0D10] border-2 border-[#246BFD] flex items-center justify-center shadow-[0_4px_25px_rgba(36,107,253,0.35)] overflow-hidden"
+            className="fixed bottom-6 right-6 z-[70] w-14 h-14 rounded-full bg-[#0B0D10] border-2 border-[#246BFD] flex items-center justify-center shadow-[0_4px_25px_rgba(36,107,253,0.35)] overflow-hidden"
             aria-label="Open AI Assistant"
           >
             <img src={naChatbotLogo} alt="NA ChatBot" className="w-10 h-10 rounded-full object-cover" />
@@ -170,7 +170,7 @@ export const NAChatBot = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 30, scale: 0.95 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="fixed bottom-6 right-6 z-50 w-[380px] max-w-[calc(100vw-2rem)] h-[550px] max-h-[calc(100vh-4rem)] flex flex-col rounded-[24px] overflow-hidden border border-[#252830] shadow-2xl bg-[#0B0D10]/95 backdrop-blur-xl text-white"
+            className="fixed bottom-6 right-6 z-[80] w-[380px] max-w-[calc(100vw-2rem)] h-[550px] max-h-[calc(100vh-4rem)] flex flex-col rounded-[24px] overflow-hidden border border-[#252830] shadow-2xl bg-[#0B0D10]/95 backdrop-blur-xl text-white"
           >
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-3.5 bg-[#12151B] border-b border-[#252830]">
