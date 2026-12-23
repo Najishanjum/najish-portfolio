@@ -4,6 +4,7 @@ import { X, Send, User, Loader2 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { NajishAI } from "./NajishAI";
 import naChatbotLogo from "@/assets/na-chatbot-logo.png";
+import { useTheme } from "@/context/ThemeContext";
 
 type Message = { role: "user" | "assistant"; content: string };
 
@@ -97,6 +98,7 @@ async function streamChat({
 }
 
 export const NAChatBot = () => {
+  const { isLight } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -153,11 +155,19 @@ export const NAChatBot = () => {
             whileHover={{ scale: 1.08 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-6 right-6 z-[70] w-14 h-14 rounded-full bg-[#0B0D10] border-2 border-[#246BFD] flex items-center justify-center shadow-[0_4px_25px_rgba(36,107,253,0.35)] overflow-hidden"
+            className={`fixed bottom-6 right-6 z-[70] w-14 h-14 rounded-full border-2 flex items-center justify-center overflow-hidden transition-colors ${
+              isLight
+                ? "bg-white border-[#2563EB] shadow-[0_12px_30px_-6px_rgba(37,99,235,0.3)]"
+                : "bg-[#0B0D10] border-[#246BFD] shadow-[0_4px_25px_rgba(36,107,253,0.35)]"
+            }`}
             aria-label="Open AI Assistant"
           >
             <img src={naChatbotLogo} alt="NA ChatBot" className="w-10 h-10 rounded-full object-cover" />
-            <span className="absolute inset-0 rounded-full border-2 border-[#246BFD] animate-ping opacity-30 pointer-events-none" />
+            <span
+              className={`absolute inset-0 rounded-full border-2 animate-ping opacity-30 pointer-events-none ${
+                isLight ? "border-[#2563EB]" : "border-[#246BFD]"
+              }`}
+            />
           </motion.button>
         )}
       </AnimatePresence>
@@ -170,25 +180,65 @@ export const NAChatBot = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 30, scale: 0.95 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="fixed bottom-6 right-6 z-[80] w-[380px] max-w-[calc(100vw-2rem)] h-[550px] max-h-[calc(100vh-4rem)] flex flex-col rounded-[24px] overflow-hidden border border-[#252830] shadow-2xl bg-[#0B0D10]/95 backdrop-blur-xl text-white"
+            className={`fixed bottom-6 right-6 z-[80] w-[380px] max-w-[calc(100vw-2rem)] h-[550px] max-h-[calc(100vh-4rem)] flex flex-col rounded-[24px] overflow-hidden border shadow-2xl backdrop-blur-xl ${
+              isLight
+                ? "border-[#E5E5E5] bg-white/95 text-[#111111] shadow-[0_24px_60px_-15px_rgba(17,17,17,0.18)]"
+                : "border-[#252830] bg-[#0B0D10]/95 text-white"
+            }`}
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-5 py-3.5 bg-[#12151B] border-b border-[#252830]">
+            <div
+              className={`flex items-center justify-between px-5 py-3.5 border-b ${
+                isLight
+                  ? "bg-[#FAFAF8] border-[#E5E5E5]"
+                  : "bg-[#12151B] border-[#252830]"
+              }`}
+            >
               <div className="flex items-center gap-3">
                 <div className="relative">
-                  <img src={naChatbotLogo} alt="NA" className="w-9 h-9 rounded-full object-cover border border-[#246BFD]/40" />
-                  <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-[#246BFD] rounded-full border-2 border-[#0B0D10]" />
+                  <img
+                    src={naChatbotLogo}
+                    alt="NA"
+                    className={`w-9 h-9 rounded-full object-cover border ${
+                      isLight ? "border-[#2563EB]/40" : "border-[#246BFD]/40"
+                    }`}
+                  />
+                  <span
+                    className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 ${
+                      isLight
+                        ? "bg-[#2563EB] border-[#FAFAF8]"
+                        : "bg-[#246BFD] border-[#0B0D10]"
+                    }`}
+                  />
                 </div>
                 <div>
-                  <h3 className="font-sans font-bold text-sm tracking-wide text-white">NA ChatBot</h3>
-                  <p className="font-mono text-[10px] text-[#A4A7AF]">AI ASSISTANT &middot; ONLINE</p>
+                  <h3
+                    className={`font-sans font-bold text-sm tracking-wide ${
+                      isLight ? "text-[#111111]" : "text-white"
+                    }`}
+                  >
+                    NA ChatBot
+                  </h3>
+                  <p
+                    className={`font-mono text-[10px] ${
+                      isLight ? "text-[#777777]" : "text-[#A4A7AF]"
+                    }`}
+                  >
+                    AI ASSISTANT &middot; ONLINE
+                  </p>
                 </div>
               </div>
               <button
                 onClick={() => setIsOpen(false)}
-                className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-[#252830] transition-colors"
+                className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                  isLight ? "hover:bg-[#F2F3F5]" : "hover:bg-[#252830]"
+                }`}
               >
-                <X className="w-4 h-4 text-[#A4A7AF]" />
+                <X
+                  className={`w-4 h-4 ${
+                    isLight ? "text-[#454545]" : "text-[#A4A7AF]"
+                  }`}
+                />
               </button>
             </div>
 
@@ -229,12 +279,20 @@ export const NAChatBot = () => {
                   <div
                     className={`max-w-[80%] px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm leading-relaxed ${
                       msg.role === "user"
-                        ? "bg-[#246BFD] text-white rounded-br-md font-sans"
-                        : "bg-[#12151B] text-[#F7F7F7] rounded-bl-md border border-[#252830]"
+                        ? isLight
+                          ? "light-dark-pill bg-[#2563EB] text-white rounded-br-md font-sans"
+                          : "bg-[#246BFD] text-white rounded-br-md font-sans"
+                        : isLight
+                          ? "bg-[#F2F3F5] text-[#111111] rounded-bl-md border border-[#E5E5E5]"
+                          : "bg-[#12151B] text-[#F7F7F7] rounded-bl-md border border-[#252830]"
                     }`}
                   >
                     {msg.role === "assistant" ? (
-                      <div className="prose prose-sm prose-invert max-w-none [&>p]:m-0 [&>ul]:my-1 [&>ol]:my-1 [&>p+p]:mt-2">
+                      <div
+                        className={`prose prose-sm max-w-none [&>p]:m-0 [&>ul]:my-1 [&>ol]:my-1 [&>p+p]:mt-2 ${
+                          isLight ? "prose-neutral" : "prose-invert"
+                        }`}
+                      >
                         <ReactMarkdown>{msg.content}</ReactMarkdown>
                       </div>
                     ) : (

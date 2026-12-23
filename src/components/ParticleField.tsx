@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useTheme } from "@/context/ThemeContext";
 
 interface Particle {
   x: number;
@@ -10,10 +11,11 @@ interface Particle {
   vy: number;
   twinkleSpeed: number;
   twinklePhase: number;
-  tone: string;
+  toneIndex: number;
 }
 
-const MONOCHROME_TONES = ["255, 255, 255", "242, 242, 242", "180, 180, 180"];
+const DARK_TONES = ["255, 255, 255", "242, 242, 242", "180, 180, 180"];
+const LIGHT_TONES = ["17, 17, 17", "69, 69, 69", "100, 116, 139"];
 
 function getTargetParticleCount(width: number): number {
   if (width < 640) return 28;
@@ -23,6 +25,12 @@ function getTargetParticleCount(width: number): number {
 
 export const ParticleField = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { isLight } = useTheme();
+  const isLightRef = useRef(isLight);
+
+  useEffect(() => {
+    isLightRef.current = isLight;
+  }, [isLight]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -44,7 +52,6 @@ export const ParticleField = () => {
     let isTabHidden = document.hidden;
     let time = 0;
 
-    // Subtle smoothed mouse parallax offset for depth
     let targetOffsetX = 0;
     let targetOffsetY = 0;
     let currentOffsetX = 0;
@@ -61,13 +68,11 @@ export const ParticleField = () => {
           radius: (0.55 + Math.random() * 1.15) * (0.65 + depth * 0.5),
           depth,
           baseAlpha: (0.14 + Math.random() * 0.52) * (0.55 + depth * 0.45),
-          vx: (0.04 + Math.random() * 0.08) * depth, // gentle left-to-right drift
-          vy: floatDirection * (0.03 + Math.random() * 0.07) * depth, // slow up/down float
+          vx: (0.04 + Math.random() * 0.08) * depth,
+          vy: floatDirection * (0.03 + Math.random() * 0.07) * depth,
           twinkleSpeed: 0.4 + Math.random() * 1.1,
           twinklePhase: Math.random() * Math.PI * 2,
-          tone: MONOCHROME_TONES[
-            Math.floor(Math.random() * MONOCHROME_TONES.length)
-          ],
+          toneIndex: Math.floor(Math.random() * DARK_TONES.length),
         };
       });
     };
@@ -93,6 +98,9 @@ export const ParticleField = () => {
         currentOffsetY += (targetOffsetY - currentOffsetY) * 0.04;
       }
 
+      const lightMode = isLightRef.current;
+      const palette = lightMode ? LIGHT_TONES : DARK_TONES;
+
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
 
@@ -109,12 +117,16 @@ export const ParticleField = () => {
         const twinkle = animate
           ? 0.65 + 0.35 * Math.sin(time * p.twinkleSpeed + p.twinklePhase)
           : 1;
-        const alpha = Math.max(0.05, Math.min(0.85, p.baseAlpha * twinkle));
+
+        // Light mode: subtle charcoal-gray dots at 10%-20% opacity
+        const alpha = lightMode
+          ? Math.max(0.08, Math.min(0.2, (0.1 + p.depth * 0.1) * twinkle))
+          : Math.max(0.05, Math.min(0.85, p.baseAlpha * twinkle));
 
         const drawX = p.x + currentOffsetX * p.depth;
         const drawY = p.y + currentOffsetY * p.depth;
 
-        ctx.fillStyle = `rgba(${p.tone}, ${alpha.toFixed(3)})`;
+        ctx.fillStyle = `rgba(${palette[p.toneIndex]}, ${alpha.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(drawX, drawY, p.radius, 0, Math.PI * 2);
         ctx.fill();

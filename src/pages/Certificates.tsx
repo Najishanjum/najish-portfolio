@@ -8,6 +8,7 @@ import { Footer } from "@/components/Footer";
 import { BadgesCarousel3D } from "@/components/BadgesCarousel3D";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
+import { useTheme } from "@/context/ThemeContext";
 
 interface CertStats {
   likes: number;
@@ -434,6 +435,7 @@ const CertificateCard = ({
   liked: boolean;
   onLike: () => void;
 }) => {
+  const { isLight } = useTheme();
   const avg = stats && stats.rating_count > 0 ? stats.rating_sum / stats.rating_count : 0;
 
   return (
@@ -466,11 +468,19 @@ const CertificateCard = ({
             alt={certificate.title}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 filter grayscale contrast-110 group-hover:grayscale-0"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B0D10] via-transparent to-transparent" />
+          <div
+            className={`absolute inset-0 bg-gradient-to-t via-transparent to-transparent ${
+              isLight ? "from-white" : "from-[#0B0D10]"
+            }`}
+          />
 
           {/* Hover View Overlay */}
-          <div className="absolute inset-0 flex items-center justify-center bg-[#050505]/40 opacity-0 group-hover:opacity-100 transition-opacity">
-            <span className="px-4 py-2 bg-[#246BFD] text-white rounded-full font-mono text-xs font-bold uppercase tracking-wider">
+          <div
+            className={`absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity ${
+              isLight ? "bg-[#111111]/25" : "bg-[#050505]/40"
+            }`}
+          >
+            <span className="light-dark-pill px-4 py-2 bg-[#246BFD] text-white rounded-full font-mono text-xs font-bold uppercase tracking-wider">
               VIEW DOCUMENT
             </span>
           </div>
@@ -629,6 +639,7 @@ const CertificateModal = ({
 };
 
 const Certificates = () => {
+  const { isLight } = useTheme();
   const [selectedCertificate, setSelectedCertificate] = useState<Certificate | null>(null);
   const [selectedPass, setSelectedPass] = useState<Pass | null>(null);
   const [isPaused, setIsPaused] = useState(false);
@@ -790,8 +801,16 @@ const Certificates = () => {
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
-          <div className="absolute left-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-r from-[#0B0D10] to-transparent z-10 pointer-events-none" />
-          <div className="absolute right-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-l from-[#0B0D10] to-transparent z-10 pointer-events-none" />
+          <div
+            className={`absolute left-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-r to-transparent z-10 pointer-events-none ${
+              isLight ? "from-white" : "from-[#0B0D10]"
+            }`}
+          />
+          <div
+            className={`absolute right-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-l to-transparent z-10 pointer-events-none ${
+              isLight ? "from-white" : "from-[#0B0D10]"
+            }`}
+          />
 
           <div
             ref={scrollRef}

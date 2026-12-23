@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, RotateCcw, RotateCw, Ticket } from "lucide-react";
+import { useTheme } from "@/context/ThemeContext";
 
 export interface BadgePass {
   id: number;
@@ -24,6 +25,9 @@ const ACCENT_SOFT = "#E8ECF2";
 const ACCENT_DIM = "#B8BFCC";
 
 export const BadgesCarousel3D = ({ passes, onCardClick }: Props) => {
+  const { isLight } = useTheme();
+  const accentColor = isLight ? "#111111" : ACCENT;
+  const accentDimColor = isLight ? "#454545" : ACCENT_DIM;
   const [active, setActive] = useState(0);
   const [history, setHistory] = useState<number[]>([0]);
   const [future, setFuture] = useState<number[]>([]);
@@ -108,18 +112,20 @@ export const BadgesCarousel3D = ({ passes, onCardClick }: Props) => {
 
   return (
     <section
-      className="relative py-20 px-4 overflow-hidden"
+      className="relative py-20 px-4 overflow-hidden rounded-[28px]"
       style={{
-        background:
-          "radial-gradient(ellipse at center, hsl(220 20% 14% / 0.7) 0%, hsl(220 25% 6%) 70%)",
+        background: isLight
+          ? "radial-gradient(ellipse at center, rgba(242, 243, 245, 0.85) 0%, rgba(250, 250, 248, 0.4) 70%)"
+          : "radial-gradient(ellipse at center, hsl(220 20% 14% / 0.7) 0%, hsl(220 25% 6%) 70%)",
       }}
     >
-      {/* Decorative white glow */}
+      {/* Decorative glow */}
       <div
         className="absolute inset-0 pointer-events-none opacity-40"
         style={{
-          background:
-            "radial-gradient(circle at 50% 40%, rgba(255,255,255,0.15) 0%, transparent 55%)",
+          background: isLight
+            ? "radial-gradient(circle at 50% 40%, rgba(37, 99, 235, 0.08) 0%, transparent 55%)"
+            : "radial-gradient(circle at 50% 40%, rgba(255,255,255,0.15) 0%, transparent 55%)",
         }}
       />
 
@@ -133,17 +139,18 @@ export const BadgesCarousel3D = ({ passes, onCardClick }: Props) => {
           className="text-center mb-14"
         >
           <div className="flex items-center justify-center gap-3 mb-4">
-            <Ticket className="w-7 h-7" style={{ color: ACCENT }} />
+            <Ticket className="w-7 h-7" style={{ color: accentColor }} />
             <h2
               className="text-4xl md:text-5xl font-bold tracking-tight"
               style={{
-                background:
-                  "linear-gradient(135deg, #FFFFFF 0%, #E8ECF2 50%, #B8BFCC 100%)",
+                background: isLight
+                  ? "linear-gradient(135deg, #111111 0%, #2563EB 60%, #111111 100%)"
+                  : "linear-gradient(135deg, #FFFFFF 0%, #E8ECF2 50%, #B8BFCC 100%)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
               }}
             >
-              Badges & Passes
+              Badges &amp; Passes
             </h2>
           </div>
           <p className="text-muted-foreground max-w-xl mx-auto text-sm">
@@ -209,22 +216,32 @@ export const BadgesCarousel3D = ({ passes, onCardClick }: Props) => {
                   }
                   className="relative w-[300px] md:w-[360px] h-[560px] md:h-[640px] rounded-[24px] overflow-hidden group flex flex-col"
                   style={{
-                    background:
-                      "linear-gradient(145deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03))",
-                    border: "1px solid rgba(255,255,255,0.28)",
+                    background: isLight
+                      ? "linear-gradient(145deg, rgba(255,255,255,0.96), rgba(242,243,245,0.9))"
+                      : "linear-gradient(145deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03))",
+                    border: isLight
+                      ? isActive
+                        ? "1px solid rgba(37,99,235,0.45)"
+                        : "1px solid #E5E5E5"
+                      : "1px solid rgba(255,255,255,0.28)",
                     backdropFilter: "blur(20px)",
                     WebkitBackdropFilter: "blur(20px)",
-                    boxShadow: isActive
-                      ? "0 30px 80px -20px rgba(255,255,255,0.35), 0 0 60px rgba(255,255,255,0.15), inset 0 1px 0 rgba(255,255,255,0.2)"
-                      : "0 20px 60px -20px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1)",
+                    boxShadow: isLight
+                      ? isActive
+                        ? "0 28px 65px -20px rgba(37,99,235,0.22), 0 12px 30px -12px rgba(17,17,17,0.12)"
+                        : "0 18px 42px -18px rgba(17,17,17,0.1)"
+                      : isActive
+                        ? "0 30px 80px -20px rgba(255,255,255,0.35), 0 0 60px rgba(255,255,255,0.15), inset 0 1px 0 rgba(255,255,255,0.2)"
+                        : "0 20px 60px -20px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1)",
                   }}
                 >
                   {/* Image — full visibility, no crop */}
                   <div
                     className="relative w-full flex-1 flex items-center justify-center p-4"
                     style={{
-                      background:
-                        "radial-gradient(ellipse at center, rgba(255,255,255,0.06), rgba(0,0,0,0.4))",
+                      background: isLight
+                        ? "radial-gradient(ellipse at center, #FFFFFF, #F2F3F5)"
+                        : "radial-gradient(ellipse at center, rgba(255,255,255,0.06), rgba(0,0,0,0.4))",
                     }}
                   >
                     <img
@@ -252,17 +269,19 @@ export const BadgesCarousel3D = ({ passes, onCardClick }: Props) => {
                   {/* Content */}
                   <div
                     className="p-4 md:p-5 border-t"
-                    style={{ borderColor: "rgba(255,255,255,0.12)" }}
+                    style={{
+                      borderColor: isLight ? "#E5E5E5" : "rgba(255,255,255,0.12)",
+                    }}
                   >
                     <h3
                       className="font-bold text-base md:text-lg mb-1 leading-tight"
-                      style={{ color: ACCENT }}
+                      style={{ color: accentColor }}
                     >
                       {pass.title}
                     </h3>
                     <p
                       className="text-xs md:text-sm mb-2 font-medium"
-                      style={{ color: ACCENT_DIM }}
+                      style={{ color: accentDimColor }}
                     >
                       {pass.issuer}
                     </p>
@@ -274,7 +293,9 @@ export const BadgesCarousel3D = ({ passes, onCardClick }: Props) => {
                           animate={{ opacity: 1, height: "auto" }}
                           exit={{ opacity: 0, height: 0 }}
                           transition={{ duration: 0.4 }}
-                          className="text-xs md:text-sm text-white/75 leading-relaxed line-clamp-2"
+                          className={`text-xs md:text-sm leading-relaxed line-clamp-2 ${
+                            isLight ? "text-[#454545]" : "text-white/75"
+                          }`}
                         >
                           {pass.description}
                         </motion.p>
@@ -301,11 +322,11 @@ export const BadgesCarousel3D = ({ passes, onCardClick }: Props) => {
             aria-label="Previous"
             className="absolute left-2 md:left-6 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full flex items-center justify-center transition-all hover:scale-110"
             style={{
-              background: "rgba(255,255,255,0.08)",
+              background: isLight ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.08)",
               backdropFilter: "blur(16px)",
-              border: "1px solid rgba(255,255,255,0.35)",
-              boxShadow: "0 8px 32px rgba(0,0,0,0.4)",
-              color: ACCENT,
+              border: isLight ? "1px solid #E5E5E5" : "1px solid rgba(255,255,255,0.35)",
+              boxShadow: isLight ? "0 8px 24px rgba(17,17,17,0.08)" : "0 8px 32px rgba(0,0,0,0.4)",
+              color: accentColor,
             }}
           >
             <ChevronLeft className="w-6 h-6" />
@@ -315,11 +336,11 @@ export const BadgesCarousel3D = ({ passes, onCardClick }: Props) => {
             aria-label="Next"
             className="absolute right-2 md:right-6 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full flex items-center justify-center transition-all hover:scale-110"
             style={{
-              background: "rgba(255,255,255,0.08)",
+              background: isLight ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.08)",
               backdropFilter: "blur(16px)",
-              border: "1px solid rgba(255,255,255,0.35)",
-              boxShadow: "0 8px 32px rgba(0,0,0,0.4)",
-              color: ACCENT,
+              border: isLight ? "1px solid #E5E5E5" : "1px solid rgba(255,255,255,0.35)",
+              boxShadow: isLight ? "0 8px 24px rgba(17,17,17,0.08)" : "0 8px 32px rgba(0,0,0,0.4)",
+              color: accentColor,
             }}
           >
             <ChevronRight className="w-6 h-6" />
@@ -340,10 +361,18 @@ export const BadgesCarousel3D = ({ passes, onCardClick }: Props) => {
                   height: 8,
                   background:
                     i === active
-                      ? "linear-gradient(90deg, #FFFFFF, #B8BFCC)"
-                      : "rgba(255,255,255,0.25)",
+                      ? isLight
+                        ? "#2563EB"
+                        : "linear-gradient(90deg, #FFFFFF, #B8BFCC)"
+                      : isLight
+                        ? "#D4D4D8"
+                        : "rgba(255,255,255,0.25)",
                   boxShadow:
-                    i === active ? "0 0 12px rgba(255,255,255,0.5)" : "none",
+                    i === active
+                      ? isLight
+                        ? "0 0 12px rgba(37,99,235,0.35)"
+                        : "0 0 12px rgba(255,255,255,0.5)"
+                      : "none",
                 }}
               />
             ))}
@@ -356,10 +385,10 @@ export const BadgesCarousel3D = ({ passes, onCardClick }: Props) => {
               aria-label="Undo"
               className="w-11 h-11 rounded-full flex items-center justify-center transition-all hover:scale-110 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:scale-100"
               style={{
-                background: "rgba(255,255,255,0.06)",
+                background: isLight ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.06)",
                 backdropFilter: "blur(12px)",
-                border: "1px solid rgba(255,255,255,0.25)",
-                color: ACCENT,
+                border: isLight ? "1px solid #E5E5E5" : "1px solid rgba(255,255,255,0.25)",
+                color: accentColor,
               }}
             >
               <RotateCcw className="w-5 h-5" />
@@ -370,17 +399,17 @@ export const BadgesCarousel3D = ({ passes, onCardClick }: Props) => {
               aria-label="Redo"
               className="w-11 h-11 rounded-full flex items-center justify-center transition-all hover:scale-110 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:scale-100"
               style={{
-                background: "rgba(255,255,255,0.06)",
+                background: isLight ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.06)",
                 backdropFilter: "blur(12px)",
-                border: "1px solid rgba(255,255,255,0.25)",
-                color: ACCENT,
+                border: isLight ? "1px solid #E5E5E5" : "1px solid rgba(255,255,255,0.25)",
+                color: accentColor,
               }}
             >
               <RotateCw className="w-5 h-5" />
             </button>
           </div>
 
-          <p className="text-xs text-white/50 font-mono">
+          <p className={`text-xs font-mono ${isLight ? "text-[#777777]" : "text-white/50"}`}>
             {active + 1} / {total} — drag, swipe or use arrows
           </p>
         </div>

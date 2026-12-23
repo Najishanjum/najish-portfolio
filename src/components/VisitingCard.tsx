@@ -4,8 +4,10 @@ import { toast } from "sonner";
 import { Sparkles, MapPin, Mail, User, MessageSquare, Rocket, Download, Image } from "lucide-react";
 import html2canvas from "html2canvas";
 import { jsPDF } from "jspdf";
+import { useTheme } from "@/context/ThemeContext";
 
 export const VisitingCard = () => {
+  const { isLight } = useTheme();
   const [formData, setFormData] = useState({
     name: "",
     city: "",
@@ -27,7 +29,7 @@ export const VisitingCard = () => {
       scale: 2,
       useCORS: true,
       logging: false,
-      backgroundColor: "#050505",
+      backgroundColor: isLight ? "#FAFAF8" : "#050505",
     });
   };
 

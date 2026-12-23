@@ -1,4 +1,5 @@
 import React from "react";
+import { useTheme } from "@/context/ThemeContext";
 import {
   SiPython,
   SiTensorflow,
@@ -209,6 +210,8 @@ export const TechStackMarquee = ({
   durationSeconds = 40,
   direction = "ltr",
 }: TechStackMarqueeProps) => {
+  const { isLight } = useTheme();
+
   const renderSequence = (sequenceKey: string, isDuplicate: boolean) => (
     <div
       key={sequenceKey}
@@ -226,11 +229,19 @@ export const TechStackMarquee = ({
           >
             <Icon
               aria-hidden
-              className="w-8 h-8 sm:w-9 sm:h-9 md:w-12 md:h-12 lg:w-[50px] lg:h-[50px] text-[#E5E5E5] opacity-80 transition-all duration-300 ease-out group-hover/logo:opacity-100 group-hover/logo:text-white group-hover/logo:scale-110 group-hover/logo:drop-shadow-[0_0_10px_rgba(255,255,255,0.35)] group-focus-visible/logo:opacity-100 group-focus-visible/logo:text-white group-focus-visible/logo:scale-110"
+              className={`w-8 h-8 sm:w-9 sm:h-9 md:w-12 md:h-12 lg:w-[50px] lg:h-[50px] transition-all duration-300 ease-out group-hover/logo:opacity-100 group-hover/logo:scale-110 group-focus-visible/logo:opacity-100 group-focus-visible/logo:scale-110 ${
+                isLight
+                  ? "text-[#111111] opacity-75 group-hover/logo:text-[#2563EB] group-hover/logo:drop-shadow-[0_4px_12px_rgba(37,99,235,0.22)] group-focus-visible/logo:text-[#2563EB]"
+                  : "text-[#E5E5E5] opacity-80 group-hover/logo:text-white group-hover/logo:drop-shadow-[0_0_10px_rgba(255,255,255,0.35)] group-focus-visible/logo:text-white"
+              }`}
             />
             <span
               role="tooltip"
-              className="pointer-events-none absolute -bottom-1 left-1/2 -translate-x-1/2 translate-y-1 opacity-0 group-hover/logo:opacity-100 group-hover/logo:translate-y-0 group-focus-visible/logo:opacity-100 group-focus-visible/logo:translate-y-0 transition-all duration-200 px-2.5 py-1 rounded-md bg-[#111111] border border-white/15 font-mono text-[11px] font-medium text-white whitespace-nowrap shadow-[0_8px_20px_rgba(0,0,0,0.85)] z-20"
+              className={`pointer-events-none absolute -bottom-1 left-1/2 -translate-x-1/2 translate-y-1 opacity-0 group-hover/logo:opacity-100 group-hover/logo:translate-y-0 group-focus-visible/logo:opacity-100 group-focus-visible/logo:translate-y-0 transition-all duration-200 px-2.5 py-1 rounded-md border font-mono text-[11px] font-medium whitespace-nowrap z-20 ${
+                isLight
+                  ? "bg-[#111111] border-[#111111] text-white shadow-[0_8px_20px_rgba(17,17,17,0.18)]"
+                  : "bg-[#111111] border-white/15 text-white shadow-[0_8px_20px_rgba(0,0,0,0.85)]"
+              }`}
             >
               {tech.name}
             </span>
@@ -247,11 +258,15 @@ export const TechStackMarquee = ({
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 w-14 sm:w-28 bg-gradient-to-r from-[#000000] to-transparent z-10"
+        className={`pointer-events-none absolute inset-y-0 left-0 w-14 sm:w-28 bg-gradient-to-r to-transparent z-10 ${
+          isLight ? "from-[#FFFFFF]" : "from-[#000000]"
+        }`}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 w-14 sm:w-28 bg-gradient-to-l from-[#000000] to-transparent z-10"
+        className={`pointer-events-none absolute inset-y-0 right-0 w-14 sm:w-28 bg-gradient-to-l to-transparent z-10 ${
+          isLight ? "from-[#FFFFFF]" : "from-[#000000]"
+        }`}
       />
 
       <div

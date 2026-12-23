@@ -10,8 +10,22 @@
    ============================================================ */
 
 @layer base {
-  :root {
-    /* Suggested prompt tokens */
+  :root,
+  [data-theme="dark"] {
+    /* Semantic Theme Architecture (Dark Default) */
+    --theme-bg: #050505;
+    --theme-fg: #FFFFFF;
+    --theme-surface: #0B0D10;
+    --theme-surface-secondary: #12151B;
+    --theme-border: #252830;
+    --theme-muted: #9A9CA3;
+    --theme-body: #A4A7AF;
+    --theme-accent: #246BFD;
+    --theme-accent-hover: #4D8DFF;
+    --theme-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.72);
+    --theme-gradient: radial-gradient(ellipse 85% 65% at 50% 38%, #111111 0%, #080808 48%, #050505 100%);
+
+    /* Legacy & Editorial tokens */
     --color-background: #050505;
     --color-surface: #0B0D10;
     --color-surface-elevated: #111318;
@@ -26,16 +40,16 @@
     --bg-secondary: #0B0D10;
     --bg-panel: #111318;
     --bg-light: #FFFFFF;
-    
+
     --text-primary: #F7F7F7;
     --text-secondary: #A4A7AF;
     --text-muted: #777B85;
     --text-dark: #08090B;
-    
+
     --blue-accent: #246BFD;
     --blue-bright: #4D8DFF;
     --blue-glow: rgba(36, 107, 253, 0.2);
-    
+
     --border-color: #252830;
     --border-light: #E2E4E9;
 
@@ -75,6 +89,74 @@
     --font-body: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: "JetBrains Mono", monospace;
   }
+
+  [data-theme="light"] {
+    /* Swiss Editorial Light Mode Palette */
+    --theme-bg: #FAFAF8;
+    --theme-fg: #111111;
+    --theme-surface: #FFFFFF;
+    --theme-surface-secondary: #F2F3F5;
+    --theme-border: #E5E5E5;
+    --theme-muted: #777777;
+    --theme-body: #454545;
+    --theme-accent: #2563EB;
+    --theme-accent-hover: #1D4ED8;
+    --theme-shadow: 0 18px 45px -18px rgba(17, 17, 17, 0.08);
+    --theme-gradient: radial-gradient(ellipse 85% 65% at 50% 34%, rgba(37, 99, 235, 0.045) 0%, rgba(148, 163, 184, 0.055) 45%, #FAFAF8 100%);
+
+    --color-background: #FAFAF8;
+    --color-surface: #FFFFFF;
+    --color-surface-elevated: #F2F3F5;
+    --color-text-primary: #111111;
+    --color-text-secondary: #454545;
+    --color-text-muted: #777777;
+    --color-accent: #2563EB;
+    --color-accent-hover: #1D4ED8;
+    --color-border: #E5E5E5;
+
+    --bg-primary: #FAFAF8;
+    --bg-secondary: #FFFFFF;
+    --bg-panel: #F2F3F5;
+
+    --text-primary: #111111;
+    --text-secondary: #454545;
+    --text-muted: #777777;
+
+    --blue-accent: #2563EB;
+    --blue-bright: #1D4ED8;
+    --blue-glow: rgba(37, 99, 235, 0.14);
+
+    --border-color: #E5E5E5;
+
+    /* Shadcn/Radix mapping for light mode */
+    --background: 60 20% 98%;         /* #FAFAF8 */
+    --foreground: 0 0% 7%;            /* #111111 */
+
+    --card: 0 0% 100%;                /* #FFFFFF */
+    --card-foreground: 0 0% 7%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 7%;
+
+    --primary: 221 83% 53%;           /* #2563EB */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 220 14% 95%;         /* #F2F3F5 */
+    --secondary-foreground: 0 0% 7%;
+
+    --muted: 220 14% 95%;
+    --muted-foreground: 0 0% 47%;     /* #777777 */
+
+    --accent: 221 83% 53%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 0 0% 90%;               /* #E5E5E5 */
+    --input: 0 0% 90%;
+    --ring: 221 83% 53%;
+  }
 }
 
 @layer base {
@@ -84,13 +166,13 @@
 
   html {
     scroll-behavior: smooth;
-    background-color: #050505;
+    background-color: var(--theme-bg);
     overflow-x: clip;
   }
 
   body {
-    background-color: #050505;
-    color: var(--text-primary);
+    background-color: var(--theme-bg);
+    color: var(--theme-fg);
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -98,7 +180,32 @@
     line-height: 1.6;
   }
 
-  /* Make section, footer, and page wrappers transparent so the continuous topographic background covers all sections */
+  /* Smooth 450ms color/surface transitions on interactive theme toggle */
+  html.theme-transitioning,
+  html.theme-transitioning body,
+  html.theme-transitioning header,
+  html.theme-transitioning section,
+  html.theme-transitioning footer,
+  html.theme-transitioning div,
+  html.theme-transitioning article,
+  html.theme-transitioning a,
+  html.theme-transitioning button,
+  html.theme-transitioning span,
+  html.theme-transitioning p,
+  html.theme-transitioning h1,
+  html.theme-transitioning h2,
+  html.theme-transitioning h3,
+  html.theme-transitioning h4,
+  html.theme-transitioning input,
+  html.theme-transitioning textarea {
+    transition:
+      background-color 450ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 450ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 450ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 450ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+
+  /* Make section, footer, and page wrappers transparent so the continuous background covers all sections */
   section,
   footer,
   .min-h-screen {
@@ -112,16 +219,16 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: #050505;
+    background: var(--theme-bg);
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #252830;
+    background: var(--theme-border);
     border-radius: 9999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #246BFD;
+    background: var(--theme-accent);
   }
 
   /* Headings default */
@@ -443,12 +550,12 @@
 }
 
 /* ============================================================
-   GLOBAL CONTINUOUS BACKGROUND TRANSPARENCY OVERRIDES
+   GLOBAL CONTINUOUS BACKGROUND TRANSPARENCY & LIGHT MODE SYSTEM
    Ensures sections let the continuous background shine through
    ============================================================ */
 html,
 body {
-  background-color: #050505 !important;
+  background-color: var(--theme-bg) !important;
 }
 
 #root {
@@ -465,5 +572,193 @@ div.min-h-screen {
 
 section.tech-stack-pure-black {
   background-color: #000000 !important;
+}
+
+[data-theme="light"] section.tech-stack-pure-black {
+  background-color: #FFFFFF !important;
+  border-color: #E5E5E5 !important;
+}
+
+/* Swiss Editorial Light Mode overrides so every existing section/card/modal/form adapts crisply */
+[data-theme="light"] {
+  color: #111111;
+}
+
+[data-theme="light"] .editorial-eyebrow {
+  color: #2563EB;
+}
+
+[data-theme="light"] .editorial-body {
+  color: #454545;
+}
+
+[data-theme="light"] .editorial-btn-primary {
+  background: #111111;
+  color: #FFFFFF;
+  box-shadow: 0 10px 24px -8px rgba(17, 17, 17, 0.25);
+}
+
+[data-theme="light"] .editorial-btn-primary:hover {
+  background: #2563EB;
+  box-shadow: 0 12px 28px -6px rgba(37, 99, 235, 0.32);
+}
+
+[data-theme="light"] .editorial-btn-secondary {
+  background: #FFFFFF;
+  color: #111111;
+  border-color: #E5E5E5;
+}
+
+[data-theme="light"] .editorial-btn-secondary:hover {
+  border-color: #2563EB;
+  color: #2563EB;
+  background: rgba(37, 99, 235, 0.05);
+}
+
+[data-theme="light"] .editorial-tag {
+  background: #F2F3F5;
+  border-color: #E5E5E5;
+  color: #454545;
+}
+
+[data-theme="light"] .editorial-tag-blue {
+  background: rgba(37, 99, 235, 0.08);
+  border-color: rgba(37, 99, 235, 0.24);
+  color: #2563EB;
+}
+
+[data-theme="light"] .editorial-panel,
+[data-theme="light"] .glass-card {
+  background: #FFFFFF !important;
+  border-color: #E5E5E5 !important;
+  box-shadow: 0 18px 42px -18px rgba(17, 17, 17, 0.08) !important;
+}
+
+[data-theme="light"] .glass-card:hover,
+[data-theme="light"] .editorial-panel:hover {
+  border-color: rgba(37, 99, 235, 0.4) !important;
+  box-shadow: 0 20px 46px -16px rgba(37, 99, 235, 0.14) !important;
+}
+
+[data-theme="light"] .glass-pill {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: #E5E5E5;
+  box-shadow: 0 6px 20px -8px rgba(17, 17, 17, 0.08);
+}
+
+[data-theme="light"] .bg-grid-editorial {
+  background-image:
+    linear-gradient(to right, rgba(17, 17, 17, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 17, 0.045) 1px, transparent 1px);
+}
+
+/* Systematic surface & text mapping inside light-mode sections/cards/modals */
+[data-theme="light"] .text-white {
+  color: #111111 !important;
+}
+
+[data-theme="light"] .text-\[\#F7F7F7\],
+[data-theme="light"] .text-\[\#F2F2F2\],
+[data-theme="light"] .text-\[\#F2F2F2\]\/90 {
+  color: #111111 !important;
+}
+
+[data-theme="light"] .text-\[\#A4A7AF\],
+[data-theme="light"] .text-\[\#9A9CA3\],
+[data-theme="light"] .text-\[\#A0A0A0\] {
+  color: #454545 !important;
+}
+
+[data-theme="light"] .text-\[\#777B85\],
+[data-theme="light"] .text-\[\#9A9CA3\]\/70,
+[data-theme="light"] .text-\[\#A0A0A0\]\/70 {
+  color: #777777 !important;
+}
+
+[data-theme="light"] .text-\[\#246BFD\],
+[data-theme="light"] .text-\[\#4D8DFF\] {
+  color: #2563EB !important;
+}
+
+[data-theme="light"] .bg-\[\#050505\],
+[data-theme="light"] .bg-\[\#050505\]\/95,
+[data-theme="light"] .bg-\[\#050505\]\/90,
+[data-theme="light"] .bg-\[\#050505\]\/85,
+[data-theme="light"] .bg-\[\#050505\]\/80,
+[data-theme="light"] .bg-\[\#060709\],
+[data-theme="light"] .bg-\[\#07090D\],
+[data-theme="light"] .bg-\[\#080808\],
+[data-theme="light"] .bg-\[\#080808\]\/85,
+[data-theme="light"] .bg-\[\#080808\]\/75,
+[data-theme="light"] .bg-\[\#0B0D10\],
+[data-theme="light"] .bg-\[\#0B0D10\]\/95,
+[data-theme="light"] .bg-\[\#0B0D10\]\/90,
+[data-theme="light"] .bg-\[\#0B0D10\]\/85,
+[data-theme="light"] .bg-\[\#0B0D10\]\/70,
+[data-theme="light"] .bg-\[\#0E1116\],
+[data-theme="light"] .bg-\[\#0E1117\]\/90,
+[data-theme="light"] .bg-\[\#111111\],
+[data-theme="light"] .bg-\[\#111111\]\/80,
+[data-theme="light"] .bg-\[\#11141B\],
+[data-theme="light"] .bg-\[\#12151B\],
+[data-theme="light"] .bg-\[\#12151B\]\/90 {
+  background-color: #FFFFFF !important;
+}
+
+[data-theme="light"] .bg-\[\#12151B\] {
+  background-color: #F2F3F5 !important;
+}
+
+[data-theme="light"] .border-\[\#252830\],
+[data-theme="light"] .border-\[\#252830\]\/80,
+[data-theme="light"] .border-\[\#252830\]\/60,
+[data-theme="light"] .border-\[\#1A1A1A\],
+[data-theme="light"] .border-white\/10,
+[data-theme="light"] .border-white\/15 {
+  border-color: #E5E5E5 !important;
+}
+
+/* Preserve white text inside intentionally dark/accent pills & primary buttons */
+[data-theme="light"] .bg-\[\#246BFD\],
+[data-theme="light"] .bg-\[\#2563EB\],
+[data-theme="light"] .bg-\[\#111111\].text-white,
+[data-theme="light"] .editorial-btn-primary,
+[data-theme="light"] .editorial-btn-primary span,
+[data-theme="light"] .editorial-btn-primary svg,
+[data-theme="light"] .light-dark-pill,
+[data-theme="light"] .light-dark-pill span,
+[data-theme="light"] .light-dark-pill svg {
+  color: #FFFFFF !important;
+}
+
+[data-theme="light"] .bg-\[\#246BFD\] {
+  background-color: #2563EB !important;
+}
+
+/* Light-mode inputs & textareas */
+[data-theme="light"] input,
+[data-theme="light"] textarea {
+  background-color: #FFFFFF !important;
+  color: #111111 !important;
+  border-color: #E5E5E5 !important;
+}
+
+[data-theme="light"] input::placeholder,
+[data-theme="light"] textarea::placeholder {
+  color: #777777 !important;
+}
+
+[data-theme="light"] .card-sheen::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(37, 99, 235, 0.05) 50%,
+    transparent 100%
+  );
+}
+
+[data-theme="light"] ::selection {
+  background: #2563EB;
+  color: #FFFFFF;
 }
 

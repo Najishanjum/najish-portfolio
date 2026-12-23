@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTheme } from "@/context/ThemeContext";
 
 const STORAGE_KEY = "na_voice_intro_played_v1";
 
 export const VoiceIntro = () => {
+  const { isLight } = useTheme();
   const [muted, setMuted] = useState(false);
   const [visible, setVisible] = useState(false);
   const triggeredRef = useRef(false);
@@ -139,9 +141,25 @@ export const VoiceIntro = () => {
           exit={{ opacity: 0, y: 12 }}
           onClick={toggleMute}
           aria-label={muted ? "Unmute intro" : "Mute intro"}
-          className="fixed bottom-24 left-6 z-40 p-2.5 rounded-full bg-[#0B0D10]/90 hover:bg-[#12151B] border border-[#252830] hover:border-[#246BFD] backdrop-blur-md text-[#246BFD] shadow-lg transition-all"
+          className={`fixed bottom-24 left-6 z-40 p-2.5 rounded-full border backdrop-blur-md shadow-lg transition-all ${
+            isLight
+              ? "bg-white/95 hover:bg-[#F2F3F5] border-[#E5E5E5] hover:border-[#2563EB] text-[#2563EB]"
+              : "bg-[#0B0D10]/90 hover:bg-[#12151B] border-[#252830] hover:border-[#246BFD] text-[#246BFD]"
+          }`}
         >
-          {muted ? <VolumeX className="w-4 h-4 text-[#9A9CA3]" /> : <Volume2 className="w-4 h-4 text-[#246BFD]" />}
+          {muted ? (
+            <VolumeX
+              className={`w-4 h-4 ${
+                isLight ? "text-[#777777]" : "text-[#9A9CA3]"
+              }`}
+            />
+          ) : (
+            <Volume2
+              className={`w-4 h-4 ${
+                isLight ? "text-[#2563EB]" : "text-[#246BFD]"
+              }`}
+            />
+          )}
         </motion.button>
       )}
     </AnimatePresence>

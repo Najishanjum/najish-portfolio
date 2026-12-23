@@ -13,6 +13,7 @@ import {
   useGitHubContributions,
   ContributionDay,
 } from "@/hooks/useGitHubContributions";
+import { useTheme } from "@/context/ThemeContext";
 
 const GITHUB_USERNAME = "Najishanjum";
 const GITHUB_PROFILE_URL = `https://github.com/${GITHUB_USERNAME}`;
@@ -28,6 +29,7 @@ const WEEKDAYS = [
 ];
 
 export const GitHubActivity: React.FC = () => {
+  const { isLight } = useTheme();
   const { data, loading, error, sync } = useGitHubContributions();
   const [activeHover, setActiveHover] = useState<{
     day: ContributionDay;
@@ -35,8 +37,22 @@ export const GitHubActivity: React.FC = () => {
     y: number;
   } | null>(null);
 
-  // Authentic GitHub Emerald Green Heatmap Levels matching user's contribution screenshot
+  // GitHub Emerald Green Heatmap Levels (Light & Dark aware)
   const getLevelStyle = (level: number) => {
+    if (isLight) {
+      switch (level) {
+        case 1:
+          return { background: "#9BE9A8", border: "#82DC93" };
+        case 2:
+          return { background: "#40C463", border: "#30A14E" };
+        case 3:
+          return { background: "#30A14E", border: "#216E39" };
+        case 4:
+          return { background: "#216E39", border: "#164F27" };
+        default:
+          return { background: "#EBEDF0", border: "#E5E5E5" };
+      }
+    }
     switch (level) {
       case 1:
         return { background: "#0E4429", border: "#155735" };
@@ -245,15 +261,21 @@ export const GitHubActivity: React.FC = () => {
                 {/* Hover Tooltip */}
                 {activeHover && (
                   <div
-                    className="fixed z-50 pointer-events-none transform -translate-x-1/2 -translate-y-full px-3 py-1.5 rounded-lg border border-white/15 font-mono text-xs shadow-xl"
+                    className={`fixed z-50 pointer-events-none transform -translate-x-1/2 -translate-y-full px-3 py-1.5 rounded-lg border font-mono text-xs shadow-xl ${
+                      isLight
+                        ? "border-[#E5E5E5] bg-white text-[#111111]"
+                        : "border-white/15 bg-[#050505] text-white"
+                    }`}
                     style={{
                       left: `${activeHover.x}px`,
                       top: `${activeHover.y - 8}px`,
-                      background: "#050505",
-                      color: "#FFFFFF",
                     }}
                   >
-                    <span className="text-[#39D353] font-bold">
+                    <span
+                      className={`font-bold ${
+                        isLight ? "text-[#216E39]" : "text-[#39D353]"
+                      }`}
+                    >
                       {activeHover.day.count} contributions
                     </span>{" "}
                     on {formatDate(activeHover.day.date)}

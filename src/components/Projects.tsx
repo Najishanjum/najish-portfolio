@@ -4,6 +4,7 @@ import { ExternalLink, Github, ArrowUpRight, Play, ArrowLeft, ArrowRight, Rotate
 import shopGenieBg from "@/assets/shopgenie-bg.webp";
 import routinexBg from "@/assets/routinex-bg.jpg";
 import spacehabitatxBg from "@/assets/spacehabitatx-bg.jpg";
+import { useTheme } from "@/context/ThemeContext";
 
 interface ProjectItem {
   id: string;
@@ -95,6 +96,7 @@ const projects: ProjectItem[] = [
 ];
 
 export const Projects = () => {
+  const { isLight } = useTheme();
   const [currentPairIndex, setCurrentPairIndex] = useState(0);
   const totalPairs = Math.ceil(projects.length / 2);
 
@@ -230,8 +232,18 @@ export const Projects = () => {
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                       />
                     ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center p-6 bg-gradient-to-br from-[#12151B] to-[#050505] text-center">
-                        <span className="font-display text-5xl text-white/10 uppercase tracking-widest select-none">
+                      <div
+                        className={`w-full h-full flex flex-col items-center justify-center p-6 text-center ${
+                          isLight
+                            ? "bg-gradient-to-br from-[#F2F3F5] to-[#FAFAF8]"
+                            : "bg-gradient-to-br from-[#12151B] to-[#050505]"
+                        }`}
+                      >
+                        <span
+                          className={`font-display text-5xl uppercase tracking-widest select-none ${
+                            isLight ? "text-[#111111]/10" : "text-white/10"
+                          }`}
+                        >
                           {project.title.slice(0, 4)}
                         </span>
                         <span className="font-mono text-[11px] uppercase tracking-widest text-[#246BFD] mt-2">

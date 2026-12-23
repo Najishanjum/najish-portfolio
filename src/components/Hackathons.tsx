@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Maximize2, X } from "lucide-react";
+import { useTheme } from "@/context/ThemeContext";
 
 import passMonadBlitz from "@/assets/pass-monad-blitz.jpg";
 import passFrontierSuperteam from "@/assets/pass-frontier-superteam.png";
@@ -260,6 +261,7 @@ const hackathons: HackathonItem[] = [
 ];
 
 export const Hackathons = () => {
+  const { isLight } = useTheme();
   const [activeImage, setActiveImage] = useState<string | null>(null);
 
   return (
@@ -351,7 +353,11 @@ export const Hackathons = () => {
                       alt={hackathon.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 filter grayscale contrast-125 group-hover:grayscale-0"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B0D10] via-transparent to-transparent" />
+                    <div
+                      className={`absolute inset-0 bg-gradient-to-t via-transparent to-transparent ${
+                        isLight ? "from-white" : "from-[#0B0D10]"
+                      }`}
+                    />
                     <button
                       onClick={() => setActiveImage(hackathon.bgImage!)}
                       className="absolute top-3 right-3 p-1.5 rounded-full bg-[#050505]/80 backdrop-blur-md border border-[#252830] text-white hover:text-[#4D8DFF] transition-colors"

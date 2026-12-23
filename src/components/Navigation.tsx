@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, ArrowUpRight, Github, Linkedin, Play } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { useTheme } from "@/context/ThemeContext";
 
 const navItems = [
   { label: "About", href: "#about" },
@@ -15,7 +17,11 @@ const navItems = [
 
 const socialLinks = [
   { icon: Github, href: "https://github.com/Najishanjum", label: "GitHub" },
-  { icon: Linkedin, href: "https://www.linkedin.com/in/md-najish-anjum-044078328", label: "LinkedIn" },
+  {
+    icon: Linkedin,
+    href: "https://www.linkedin.com/in/md-najish-anjum-044078328",
+    label: "LinkedIn",
+  },
 ];
 
 interface NavigationProps {
@@ -23,6 +29,7 @@ interface NavigationProps {
 }
 
 export const Navigation = ({ onReplayIntro }: NavigationProps) => {
+  const { isLight } = useTheme();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
@@ -33,8 +40,13 @@ export const Navigation = ({ onReplayIntro }: NavigationProps) => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 40);
 
-      // Track active section for anchor links
-      const sections = ["about", "projects", "experience", "tech-stack", "contact"];
+      const sections = [
+        "about",
+        "projects",
+        "experience",
+        "tech-stack",
+        "contact",
+      ];
       const current = sections.find((sec) => {
         const el = document.getElementById(sec);
         if (el) {
@@ -70,11 +82,13 @@ export const Navigation = ({ onReplayIntro }: NavigationProps) => {
 
   return (
     <>
-      {/* Desktop Sticky Header */}
+      {/* Sticky Header */}
       <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           isScrolled
-            ? "bg-[#050505]/90 backdrop-blur-xl border-b border-[#252830] py-3.5"
+            ? isLight
+              ? "bg-[#FAFAF8]/85 backdrop-blur-xl border-b border-[#E5E5E5] py-3.5 shadow-[0_6px_25px_-12px_rgba(17,17,17,0.08)]"
+              : "bg-[#050505]/90 backdrop-blur-xl border-b border-[#252830] py-3.5"
             : "bg-transparent py-5"
         }`}
       >
@@ -94,9 +108,21 @@ export const Navigation = ({ onReplayIntro }: NavigationProps) => {
               className="flex items-center gap-2 group cursor-pointer"
               aria-label="Najish Anjum - Home"
             >
-              <div className="flex items-center font-grotesk font-bold tracking-tight text-2xl text-white group-hover:text-[#A0A0A0] transition-colors">
+              <div
+                className={`flex items-center font-grotesk font-bold tracking-tight text-2xl transition-colors ${
+                  isLight
+                    ? "text-[#111111] group-hover:text-[#2563EB]"
+                    : "text-white group-hover:text-[#A0A0A0]"
+                }`}
+              >
                 <span>&lt;NA</span>
-                <span className="text-[#A0A0A0] ml-0.5">/&gt;</span>
+                <span
+                  className={`ml-0.5 ${
+                    isLight ? "text-[#2563EB]" : "text-[#A0A0A0]"
+                  }`}
+                >
+                  /&gt;
+                </span>
               </div>
             </a>
 
@@ -108,9 +134,13 @@ export const Navigation = ({ onReplayIntro }: NavigationProps) => {
                   : activeSection === item.href;
 
                 const linkClasses = `relative py-1 text-xs font-mono font-semibold uppercase tracking-wider transition-colors duration-200 ${
-                  isActive
-                    ? "text-white"
-                    : "text-[#A0A0A0] hover:text-white"
+                  isLight
+                    ? isActive
+                      ? "text-[#111111]"
+                      : "text-[#777777] hover:text-[#111111]"
+                    : isActive
+                      ? "text-white"
+                      : "text-[#A0A0A0] hover:text-white"
                 }`;
 
                 return item.isRoute ? (
@@ -123,8 +153,14 @@ export const Navigation = ({ onReplayIntro }: NavigationProps) => {
                     {isActive && (
                       <motion.span
                         layoutId="nav-active-pill"
-                        transition={{ type: "spring", stiffness: 320, damping: 28 }}
-                        className="absolute -bottom-1.5 left-0 right-0 h-[1.5px] bg-white rounded-full"
+                        transition={{
+                          type: "spring",
+                          stiffness: 320,
+                          damping: 28,
+                        }}
+                        className={`absolute -bottom-1.5 left-0 right-0 h-[1.5px] rounded-full ${
+                          isLight ? "bg-[#2563EB]" : "bg-white"
+                        }`}
                       />
                     )}
                   </Link>
@@ -138,8 +174,14 @@ export const Navigation = ({ onReplayIntro }: NavigationProps) => {
                     {isActive && (
                       <motion.span
                         layoutId="nav-active-pill"
-                        transition={{ type: "spring", stiffness: 320, damping: 28 }}
-                        className="absolute -bottom-1.5 left-0 right-0 h-[1.5px] bg-white rounded-full"
+                        transition={{
+                          type: "spring",
+                          stiffness: 320,
+                          damping: 28,
+                        }}
+                        className={`absolute -bottom-1.5 left-0 right-0 h-[1.5px] rounded-full ${
+                          isLight ? "bg-[#2563EB]" : "bg-white"
+                        }`}
                       />
                     )}
                   </button>
@@ -147,15 +189,23 @@ export const Navigation = ({ onReplayIntro }: NavigationProps) => {
               })}
             </nav>
 
-            {/* Header Right CTAs */}
-            <div className="hidden md:flex items-center gap-3">
+            {/* Header Right CTAs + Theme Toggle */}
+            <div className="hidden md:flex items-center gap-2.5">
               {onReplayIntro && (
                 <button
                   onClick={onReplayIntro}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#1A1A1A] bg-[#080808]/80 text-xs font-mono font-medium text-[#A0A0A0] hover:text-white hover:border-[#383838] transition-colors"
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-mono font-medium transition-colors ${
+                    isLight
+                      ? "border-[#E5E5E5] bg-white text-[#454545] hover:text-[#111111] hover:border-[#2563EB]"
+                      : "border-[#1A1A1A] bg-[#080808]/80 text-[#A0A0A0] hover:text-white hover:border-[#383838]"
+                  }`}
                   title="Replay intro animation"
                 >
-                  <Play className="w-3 h-3 text-white fill-current" />
+                  <Play
+                    className={`w-3 h-3 fill-current ${
+                      isLight ? "text-[#2563EB]" : "text-white"
+                    }`}
+                  />
                   <span>INTRO</span>
                 </button>
               )}
@@ -167,11 +217,17 @@ export const Navigation = ({ onReplayIntro }: NavigationProps) => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={social.label}
-                  className="w-9 h-9 flex items-center justify-center rounded-full border border-[#1A1A1A] bg-[#080808]/80 text-[#A0A0A0] hover:text-white hover:border-[#383838] transition-all"
+                  className={`w-9 h-9 flex items-center justify-center rounded-full border transition-all ${
+                    isLight
+                      ? "border-[#E5E5E5] bg-white text-[#454545] hover:text-[#2563EB] hover:border-[#2563EB]"
+                      : "border-[#1A1A1A] bg-[#080808]/80 text-[#A0A0A0] hover:text-white hover:border-[#383838]"
+                  }`}
                 >
                   <social.icon className="h-4 w-4" />
                 </a>
               ))}
+
+              <ThemeToggle />
 
               <a
                 href="#contact"
@@ -179,34 +235,49 @@ export const Navigation = ({ onReplayIntro }: NavigationProps) => {
                   e.preventDefault();
                   scrollToSection("#contact");
                 }}
-                className="flex items-center gap-1.5 px-4 py-2 text-xs font-grotesk font-bold uppercase tracking-wider bg-white text-[#050505] rounded-full hover:bg-[#F2F2F2] transition-all shadow-[0_2px_18px_rgba(255,255,255,0.2)] cursor-pointer"
+                className={`light-dark-pill flex items-center gap-1.5 px-4 py-2 text-xs font-grotesk font-bold uppercase tracking-wider rounded-full transition-all cursor-pointer ${
+                  isLight
+                    ? "bg-[#111111] text-white hover:bg-[#2563EB] shadow-[0_8px_20px_-6px_rgba(17,17,17,0.28)]"
+                    : "bg-white text-[#050505] hover:bg-[#F2F2F2] shadow-[0_2px_18px_rgba(255,255,255,0.2)]"
+                }`}
               >
                 <span>LET'S TALK</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </a>
             </div>
 
-            {/* Mobile Hamburger Button */}
+            {/* Mobile Controls + Theme Toggle */}
             <div className="flex items-center gap-2 lg:hidden">
+              <ThemeToggle />
+
               <a
                 href="#contact"
                 onClick={(e) => {
                   e.preventDefault();
                   scrollToSection("#contact");
                 }}
-                className="px-3 py-1.5 text-[11px] font-grotesk font-bold uppercase tracking-wider bg-white text-[#050505] rounded-full"
+                className={`light-dark-pill px-3 py-1.5 text-[11px] font-grotesk font-bold uppercase tracking-wider rounded-full ${
+                  isLight
+                    ? "bg-[#111111] text-white"
+                    : "bg-white text-[#050505]"
+                }`}
               >
                 CONTACT
               </a>
+
               <button
-                className="w-10 h-10 flex items-center justify-center rounded-full border border-[#252830] bg-[#0B0D10] text-white hover:border-[#246BFD] transition-colors"
+                className={`w-10 h-10 flex items-center justify-center rounded-full border transition-colors ${
+                  isLight
+                    ? "border-[#E5E5E5] bg-white text-[#111111] hover:border-[#2563EB]"
+                    : "border-[#252830] bg-[#0B0D10] text-white hover:border-[#246BFD]"
+                }`}
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
               >
                 {isMobileMenuOpen ? (
-                  <X className="h-5 w-5 text-white" />
+                  <X className="h-5 w-5" />
                 ) : (
-                  <Menu className="h-5 w-5 text-white" />
+                  <Menu className="h-5 w-5" />
                 )}
               </button>
             </div>
@@ -222,10 +293,18 @@ export const Navigation = ({ onReplayIntro }: NavigationProps) => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-40 lg:hidden bg-[#050505] pt-24 pb-8 px-6 flex flex-col justify-between overflow-y-auto"
+            className={`fixed inset-0 z-40 lg:hidden pt-24 pb-8 px-6 flex flex-col justify-between overflow-y-auto backdrop-blur-2xl ${
+              isLight
+                ? "bg-[#FAFAF8]/95 text-[#111111]"
+                : "bg-[#050505]/95 text-white"
+            }`}
           >
             <div className="space-y-1">
-              <p className="font-mono text-xs uppercase tracking-widest text-[#246BFD] mb-4">
+              <p
+                className={`font-mono text-xs uppercase tracking-widest mb-4 ${
+                  isLight ? "text-[#2563EB]" : "text-[#246BFD]"
+                }`}
+              >
                 [ NAVIGATION ]
               </p>
               {navItems.map((item, index) => (
@@ -239,27 +318,53 @@ export const Navigation = ({ onReplayIntro }: NavigationProps) => {
                     <Link
                       to={item.href}
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center justify-between py-3.5 border-b border-[#252830] font-display text-2xl tracking-tight text-white hover:text-[#246BFD] transition-colors"
+                      className={`flex items-center justify-between py-3.5 border-b font-display text-2xl tracking-tight transition-colors ${
+                        isLight
+                          ? "border-[#E5E5E5] text-[#111111] hover:text-[#2563EB]"
+                          : "border-[#252830] text-white hover:text-[#246BFD]"
+                      }`}
                     >
                       <span>{item.label}</span>
-                      <ArrowUpRight className="w-5 h-5 text-[#9A9CA3]" />
+                      <ArrowUpRight
+                        className={`w-5 h-5 ${
+                          isLight ? "text-[#777777]" : "text-[#9A9CA3]"
+                        }`}
+                      />
                     </Link>
                   ) : (
                     <button
                       onClick={() => scrollToSection(item.href)}
-                      className="w-full flex items-center justify-between py-3.5 border-b border-[#252830] font-display text-2xl tracking-tight text-white hover:text-[#246BFD] transition-colors text-left"
+                      className={`w-full flex items-center justify-between py-3.5 border-b font-display text-2xl tracking-tight transition-colors text-left ${
+                        isLight
+                          ? "border-[#E5E5E5] text-[#111111] hover:text-[#2563EB]"
+                          : "border-[#252830] text-white hover:text-[#246BFD]"
+                      }`}
                     >
                       <span>{item.label}</span>
-                      <ArrowUpRight className="w-5 h-5 text-[#9A9CA3]" />
+                      <ArrowUpRight
+                        className={`w-5 h-5 ${
+                          isLight ? "text-[#777777]" : "text-[#9A9CA3]"
+                        }`}
+                      />
                     </button>
                   )}
                 </motion.div>
               ))}
             </div>
 
-            <div className="pt-8 border-t border-[#252830] space-y-4">
+            <div
+              className={`pt-8 border-t space-y-4 ${
+                isLight ? "border-[#E5E5E5]" : "border-[#252830]"
+              }`}
+            >
               <div className="flex items-center justify-between">
-                <span className="font-mono text-xs text-[#9A9CA3]">CONNECT WITH ME</span>
+                <span
+                  className={`font-mono text-xs ${
+                    isLight ? "text-[#777777]" : "text-[#9A9CA3]"
+                  }`}
+                >
+                  CONNECT WITH ME
+                </span>
                 <div className="flex items-center gap-3">
                   {socialLinks.map((social) => (
                     <a
@@ -267,7 +372,11 @@ export const Navigation = ({ onReplayIntro }: NavigationProps) => {
                       href={social.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-10 h-10 rounded-full border border-[#252830] bg-[#0B0D10] flex items-center justify-center text-white hover:border-[#246BFD] transition-colors"
+                      className={`w-10 h-10 rounded-full border flex items-center justify-center transition-colors ${
+                        isLight
+                          ? "border-[#E5E5E5] bg-white text-[#111111] hover:border-[#2563EB] hover:text-[#2563EB]"
+                          : "border-[#252830] bg-[#0B0D10] text-white hover:border-[#246BFD]"
+                      }`}
                     >
                       <social.icon className="w-4 h-4" />
                     </a>
@@ -281,9 +390,17 @@ export const Navigation = ({ onReplayIntro }: NavigationProps) => {
                     setIsMobileMenuOpen(false);
                     onReplayIntro();
                   }}
-                  className="w-full py-3 text-xs font-mono font-bold uppercase tracking-wider rounded-xl border border-[#252830] bg-[#0B0D10] text-[#9A9CA3] hover:text-white hover:border-[#246BFD] flex items-center justify-center gap-2"
+                  className={`w-full py-3 text-xs font-mono font-bold uppercase tracking-wider rounded-xl border flex items-center justify-center gap-2 ${
+                    isLight
+                      ? "border-[#E5E5E5] bg-white text-[#454545] hover:text-[#111111] hover:border-[#2563EB]"
+                      : "border-[#252830] bg-[#0B0D10] text-[#9A9CA3] hover:text-white hover:border-[#246BFD]"
+                  }`}
                 >
-                  <Play className="w-3.5 h-3.5 text-[#246BFD] fill-current" />
+                  <Play
+                    className={`w-3.5 h-3.5 fill-current ${
+                      isLight ? "text-[#2563EB]" : "text-[#246BFD]"
+                    }`}
+                  />
                   <span>REPLAY INTRO</span>
                 </button>
               )}
