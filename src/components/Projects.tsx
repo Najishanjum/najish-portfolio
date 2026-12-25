@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ExternalLink, Github, ArrowUpRight, Play, ArrowLeft, ArrowRight, RotateCcw, RotateCw } from "lucide-react";
+import { ExternalLink, Github, ArrowUpRight, Play, ArrowLeft, ArrowRight, RotateCcw, RotateCw, BookOpen } from "lucide-react";
+import mumbaiOnchainBg from "@/assets/mumbai-onchain-bg.jpg";
 import separaBg from "@/assets/separa-bg.jpg";
 import exvoriqBg from "@/assets/exvoriq-bg.jpg";
 import onenationBg from "@/assets/onenation-bg.jpg";
@@ -23,6 +24,7 @@ interface ProjectItem {
   bgImage?: string;
   demoUrl?: string;
   githubUrl?: string;
+  storyUrl?: string;
   featured?: boolean;
 }
 
@@ -48,6 +50,19 @@ const projects: ProjectItem[] = [
     videoUrl: "/Nastackdemo.mp4",
     demoUrl: "https://nastackmain.vercel.app/",
     githubUrl: "https://github.com/Najishanjum",
+  },
+  {
+    id: "mumbai-onchain",
+    title: "Mumbai Onchain",
+    category: "LIVE · DEVCON 8 COMMUNITY PWA",
+    tagline: "The app for Devcon 8 week in Mumbai",
+    description:
+      "The community app for Devcon 8 week in Mumbai, live for the whole week: 150+ events and side events, all 928 Devcon sessions synced every 30 minutes, a venue map with metro and local train, and QR passes to meet people. Installs from the browser.",
+    tags: ["React", "TypeScript", "Supabase", "PWA", "MapLibre"],
+    bgImage: mumbaiOnchainBg,
+    demoUrl: "https://www.mumbaionchain.site/app",
+    storyUrl: "https://nimsara.me/projects/mumbai-onchain",
+    githubUrl: "https://github.com/Najishanjum/mumbai-onchain.git",
   },
   {
     id: "separa",
@@ -356,7 +371,7 @@ export const Projects = () => {
                       </div>
 
                       {/* Action Links */}
-                      <div className="flex items-center gap-2 pt-1">
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
                         {project.demoUrl && (
                           <a
                             href={project.demoUrl}
@@ -366,6 +381,19 @@ export const Projects = () => {
                           >
                             <span>LIVE DEMO</span>
                             <ArrowUpRight className="w-3 h-3 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
+                          </a>
+                        )}
+
+                        {project.storyUrl && (
+                          <a
+                            href={project.storyUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider py-2 px-3.5 rounded-full border bg-transparent text-white border-[#252830] hover:border-[#246BFD] hover:text-[#4D8DFF] transition-all group/story"
+                          >
+                            <BookOpen className="w-3.5 h-3.5 text-[#246BFD]" />
+                            <span>READ THE STORY</span>
+                            <ArrowUpRight className="w-3 h-3 group-hover/story:translate-x-0.5 group-hover/story:-translate-y-0.5 transition-transform" />
                           </a>
                         )}
 
