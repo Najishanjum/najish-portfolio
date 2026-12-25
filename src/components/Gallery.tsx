@@ -1,4 +1,7 @@
-import { motion } from "framer-motion";
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { X, ChevronLeft, ChevronRight, Grid, Layers, Maximize2 } from "lucide-react";
+import { useTheme } from "@/context/ThemeContext";
 
 // Import gallery images
 import gallery1 from "@/assets/gallery-1.jpg";
@@ -99,7 +102,19 @@ import galleryDevcon5 from "@/assets/gallery-devcon-5.png";
 
 type Img = { src: string; label: string };
 
-const allImages: Img[] = [
+const eventModules = import.meta.glob<string>(
+  "@/assets/events/*.jpg",
+  { eager: true, import: "default" }
+);
+
+const eventPhotos: Img[] = Object.entries(eventModules)
+  .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+  .map(([, src], idx) => ({
+    src,
+    label: `Event Highlight #${String(idx + 1).padStart(2, "0")}`,
+  }));
+
+const legacyImages: Img[] = [
   { src: galleryDevcon1, label: "Devcon Volunteer Roadmap — Q&A" },
   { src: galleryDevcon2, label: "Devcon Volunteer Call — Live Chat" },
   { src: galleryDevcon3, label: "Devcon Volunteer Roadmap Phases" },
@@ -197,52 +212,92 @@ const allImages: Img[] = [
   { src: gallery49, label: "Builder Night Duo" },
 ];
 
-const splitRows = (arr: Img[], rows: number): Img[][] => {
-  const out: Img[][] = Array.from({ length: rows }, () => []);
-  arr.forEach((it, i) => out[i % rows].push(it));
+const allImages: Img[] = [...eventPhotos, ...legacyImages];
+
+const splitRows = (arr: Img[], rowsCount: number): Img[][] => {
+  const out: Img[][] = Array.from({ length: rowsCount }, () => []);
+  arr.forEach((it, i) => out[i % rowsCount].push(it));
   return out;
 };
 
-const rows = splitRows(allImages, 3);
+const rows = splitRows(allImages, 4);
 
 interface MarqueeRowProps {
   images: Img[];
   duration: number;
   reverse?: boolean;
   height: string;
+  onSelect: (index: number) => void;
+  indexMap: Map<string, number>;
+  isLight: boolean;
 }
 
-const MarqueeRow = ({ images, duration, reverse, height }: MarqueeRowProps) => {
+const MarqueeRow = ({
+  images,
+  duration,
+  reverse,
+  height,
+  onSelect,
+  indexMap,
+  isLight,
+}: MarqueeRowProps) => {
   const doubled = [...images, ...images];
   return (
-    <div className="group relative overflow-hidden py-2">
+    <div className="gallery-marquee-row relative overflow-hidden py-2">
       <div
-        className="flex w-max gap-4"
+        className="gallery-marquee-track flex w-max gap-4"
         style={{
           animation: `${reverse ? "marqueeReverse" : "marqueeX"} ${duration}s linear infinite`,
           willChange: "transform",
         }}
       >
-        {doubled.map((img, i) => (
-          <div
-            key={i}
-            className={`relative ${height} flex-shrink-0 overflow-hidden rounded-2xl border border-[#252830] bg-[#12151B] transition-all duration-300 hover:scale-[1.03] hover:border-[#246BFD] hover:z-10`}
-          >
-            <img
-              src={img.src}
-              alt={img.label}
-              loading="lazy"
-              className="h-full w-auto object-cover filter grayscale contrast-115 hover:grayscale-0 transition-all duration-500"
-              draggable={false}
-            />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 translate-y-full bg-gradient-to-t from-[#050505]/95 via-[#050505]/70 to-transparent p-3 transition-transform duration-300 group-hover:translate-y-0">
-              <p className="truncate font-mono text-xs text-[#246BFD]">{img.label}</p>
-            </div>
-          </div>
-        ))}
+        {doubled.map((img, i) => {
+          const globalIdx = indexMap.get(img.src) ?? 0;
+          return (
+            <button
+              key={`${img.label}-${i}`}
+              type="button"
+              onClick={() => onSelect(globalIdx)}
+              aria-label={`View ${img.label}`}
+              className={`group/card relative ${height} flex-shrink-0 overflow-hidden rounded-2xl border transition-all duration-300 hover:scale-[1.03] hover:z-10 focus:outline-none cursor-pointer ${
+                isLight
+                  ? "border-[#E5E5E5] bg-white hover:border-[#2563EB] shadow-[0_8px_24px_-12px_rgba(17,17,17,0.12)]"
+                  : "border-[#252830] bg-[#12151B] hover:border-[#246BFD]"
+              }`}
+            >
+              <img
+                src={img.src}
+                alt={img.label}
+                decoding="async"
+                className="h-full w-auto object-cover filter grayscale-[35%] contrast-110 group-hover/card:grayscale-0 transition-all duration-500"
+                draggable={false}
+              />
+              <div
+                className={`pointer-events-none absolute inset-x-0 bottom-0 translate-y-full p-3 transition-transform duration-300 group-hover/card:translate-y-0 flex items-center justify-between gap-2 ${
+                  isLight
+                    ? "bg-gradient-to-t from-white/95 via-white/80 to-transparent"
+                    : "bg-gradient-to-t from-[#050505]/95 via-[#050505]/70 to-transparent"
+                }`}
+              >
+                <p
+                  className={`truncate font-mono text-xs ${
+                    isLight ? "text-[#2563EB] font-semibold" : "text-[#246BFD]"
+                  }`}
+                >
+                  {img.label}
+                </p>
+                <Maximize2
+                  className={`w-3 h-3 shrink-0 ${
+                    isLight ? "text-[#111111]" : "text-white"
+                  }`}
+                />
+              </div>
+            </button>
+          );
+        })}
       </div>
       <style>{`
-        .group:hover > div { animation-play-state: paused !important; }
+        .gallery-marquee-row:hover .gallery-marquee-track { animation-play-state: paused !important; }
         @keyframes marqueeX {
           0% { transform: translateX(0); }
           100% { transform: translateX(-50%); }
@@ -257,46 +312,245 @@ const MarqueeRow = ({ images, duration, reverse, height }: MarqueeRowProps) => {
 };
 
 export const Gallery = () => {
+  const { isLight } = useTheme();
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [showAllGrid, setShowAllGrid] = useState(false);
+
+  const indexMap = new Map<string, number>();
+  allImages.forEach((item, idx) => {
+    if (!indexMap.has(item.src)) indexMap.set(item.src, idx);
+  });
+
+  useEffect(() => {
+    if (selectedIndex === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedIndex(null);
+      else if (e.key === "ArrowRight")
+        setSelectedIndex((prev) =>
+          prev !== null ? (prev + 1) % allImages.length : null
+        );
+      else if (e.key === "ArrowLeft")
+        setSelectedIndex((prev) =>
+          prev !== null
+            ? (prev - 1 + allImages.length) % allImages.length
+            : null
+        );
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedIndex]);
+
+  const activeImg = selectedIndex !== null ? allImages[selectedIndex] : null;
+
   return (
-    <section className="relative overflow-hidden py-24 sm:py-32 bg-[#050505] text-white border-t border-[#252830]" id="gallery">
+    <section
+      className="relative overflow-hidden py-24 sm:py-32 bg-[#050505] text-white border-t border-[#252830]"
+      id="gallery"
+    >
       {/* Header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-14">
         <div className="flex items-center justify-between pb-6 border-b border-[#252830] mb-8">
-          <span className="editorial-eyebrow">[ 08 // FIELD RECORD ]</span>
+          <span className="editorial-eyebrow">
+            [ 08 // FIELD RECORD &middot; {allImages.length} PHOTOS ]
+          </span>
           <span className="font-mono text-xs text-[#9A9CA3] uppercase tracking-widest hidden sm:inline-block">
             CONFERENCES, MEETS &amp; SPRINT MEMORIES
           </span>
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
-          <h2 className="editorial-section-title text-white">
-            <span>Moments, milestones</span>
-            <br />
-            <span>&amp; builder <span className="italic font-normal text-[#246BFD]">memories.</span></span>
-          </h2>
-          <p className="mt-3 text-base text-[#A4A7AF] font-sans max-w-xl">
-            A visual chronicle across Devcon Mumbai, Monad Blitz, HeyGen developer summits, and hackathon war rooms.
-          </p>
-        </motion.div>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+          >
+            <h2 className="editorial-section-title text-white">
+              <span>Moments, milestones</span>
+              <br />
+              <span>
+                &amp; builder{" "}
+                <span className="italic font-normal text-[#246BFD]">
+                  memories.
+                </span>
+              </span>
+            </h2>
+            <p className="mt-3 text-base text-[#A4A7AF] font-sans max-w-xl">
+              A visual chronicle across Devcon Mumbai, Monad Blitz, HeyGen developer summits, and hackathon war rooms.
+            </p>
+          </motion.div>
+
+          {/* Marquee vs All-Photos Grid Switcher */}
+          <div className="inline-flex items-center gap-1 p-1 rounded-full border border-[#252830] bg-[#0B0D10] self-start md:self-end">
+            <button
+              type="button"
+              onClick={() => setShowAllGrid(false)}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono text-[11px] font-semibold uppercase tracking-wider transition-all ${
+                !showAllGrid
+                  ? "light-dark-pill bg-[#246BFD] text-white"
+                  : "text-[#9A9CA3] hover:text-white"
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>MOVING STREAM</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowAllGrid(true)}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono text-[11px] font-semibold uppercase tracking-wider transition-all ${
+                showAllGrid
+                  ? "light-dark-pill bg-[#246BFD] text-white"
+                  : "text-[#9A9CA3] hover:text-white"
+              }`}
+            >
+              <Grid className="w-3.5 h-3.5" />
+              <span>ALL ({allImages.length})</span>
+            </button>
+          </div>
+        </div>
       </div>
 
-      {/* Marquee rows with edge fade */}
-      <div
-        className="relative"
-        style={{
-          maskImage: "linear-gradient(to right, transparent, black 8%, black 92%, transparent)",
-          WebkitMaskImage: "linear-gradient(to right, transparent, black 8%, black 92%, transparent)",
-        }}
-      >
-        <MarqueeRow images={rows[0]} duration={70} height="h-44 md:h-52" />
-        <MarqueeRow images={rows[1]} duration={90} reverse height="h-36 md:h-44" />
-        <MarqueeRow images={rows[2]} duration={80} height="h-44 md:h-52" />
-      </div>
+      {/* Moving 4-Row Marquee OR Full 168-Photo Grid */}
+      {!showAllGrid ? (
+        <div
+          className="relative"
+          style={{
+            maskImage:
+              "linear-gradient(to right, transparent, black 6%, black 94%, transparent)",
+            WebkitMaskImage:
+              "linear-gradient(to right, transparent, black 6%, black 94%, transparent)",
+          }}
+        >
+          <MarqueeRow
+            images={rows[0]}
+            duration={150}
+            height="h-44 md:h-52"
+            onSelect={setSelectedIndex}
+            indexMap={indexMap}
+            isLight={isLight}
+          />
+          <MarqueeRow
+            images={rows[1]}
+            duration={170}
+            reverse
+            height="h-40 md:h-48"
+            onSelect={setSelectedIndex}
+            indexMap={indexMap}
+            isLight={isLight}
+          />
+          <MarqueeRow
+            images={rows[2]}
+            duration={160}
+            height="h-44 md:h-52"
+            onSelect={setSelectedIndex}
+            indexMap={indexMap}
+            isLight={isLight}
+          />
+          <MarqueeRow
+            images={rows[3]}
+            duration={180}
+            reverse
+            height="h-40 md:h-48"
+            onSelect={setSelectedIndex}
+            indexMap={indexMap}
+            isLight={isLight}
+          />
+        </div>
+      ) : (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
+            {allImages.map((img, idx) => (
+              <motion.button
+                key={`${img.label}-${idx}`}
+                type="button"
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.25, delay: Math.min((idx % 24) * 0.015, 0.35) }}
+                onClick={() => setSelectedIndex(idx)}
+                className="group relative aspect-square rounded-xl overflow-hidden border border-[#252830] bg-[#12151B] hover:border-[#246BFD] transition-all cursor-pointer"
+              >
+                <img
+                  src={img.src}
+                  alt={img.label}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#050505]/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
+                  <span className="font-mono text-[10px] text-white truncate">
+                    {img.label}
+                  </span>
+                </div>
+              </motion.button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Photo Lightbox Modal */}
+      <AnimatePresence>
+        {activeImg && selectedIndex !== null && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[90] bg-[#050505]/95 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8"
+            onClick={() => setSelectedIndex(null)}
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedIndex(null)}
+              aria-label="Close photo"
+              className="absolute top-6 right-6 p-2.5 rounded-full border border-[#252830] bg-[#0B0D10] text-white hover:border-[#246BFD] transition-colors z-10"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedIndex(
+                  (selectedIndex - 1 + allImages.length) % allImages.length
+                );
+              }}
+              aria-label="Previous photo"
+              className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 p-3 rounded-full border border-[#252830] bg-[#0B0D10] text-white hover:border-[#246BFD] transition-colors z-10"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+
+            <div
+              className="max-w-5xl max-h-[85vh] flex flex-col items-center gap-3"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <img
+                src={activeImg.src}
+                alt={activeImg.label}
+                className="max-w-full max-h-[76vh] rounded-2xl border border-[#252830] object-contain shadow-2xl"
+              />
+              <div className="flex items-center gap-3 font-mono text-xs text-[#A4A7AF]">
+                <span className="text-white font-semibold">{activeImg.label}</span>
+                <span>
+                  ({selectedIndex + 1} / {allImages.length})
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedIndex((selectedIndex + 1) % allImages.length);
+              }}
+              aria-label="Next photo"
+              className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 p-3 rounded-full border border-[#252830] bg-[#0B0D10] text-white hover:border-[#246BFD] transition-colors z-10"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 };
