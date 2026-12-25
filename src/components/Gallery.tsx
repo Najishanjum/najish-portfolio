@@ -229,6 +229,7 @@ interface MarqueeRowProps {
   height: string;
   onSelect: (index: number) => void;
   indexMap: Map<string, number>;
+  revealedSet: Set<number>;
   isLight: boolean;
 }
 
@@ -239,6 +240,7 @@ const MarqueeRow = ({
   height,
   onSelect,
   indexMap,
+  revealedSet,
   isLight,
 }: MarqueeRowProps) => {
   const doubled = [...images, ...images];
@@ -253,12 +255,13 @@ const MarqueeRow = ({
       >
         {doubled.map((img, i) => {
           const globalIdx = indexMap.get(img.src) ?? 0;
+          const isRevealed = revealedSet.has(globalIdx);
           return (
             <button
               key={`${img.label}-${i}`}
               type="button"
               onClick={() => onSelect(globalIdx)}
-              aria-label={`View ${img.label}`}
+              aria-label={`View ${img.label} in color`}
               className={`group/card relative ${height} flex-shrink-0 overflow-hidden rounded-2xl border transition-all duration-300 hover:scale-[1.03] hover:z-10 focus:outline-none cursor-pointer ${
                 isLight
                   ? "border-[#E5E5E5] bg-white hover:border-[#2563EB] shadow-[0_8px_24px_-12px_rgba(17,17,17,0.12)]"
@@ -269,7 +272,11 @@ const MarqueeRow = ({
                 src={img.src}
                 alt={img.label}
                 decoding="async"
-                className="h-full w-auto object-cover filter grayscale-[35%] contrast-110 group-hover/card:grayscale-0 transition-all duration-500"
+                className={`h-full w-auto object-cover transition-all duration-500 ${
+                  isRevealed
+                    ? "grayscale-0 brightness-100 contrast-100"
+                    : "grayscale brightness-[0.82] contrast-125"
+                }`}
                 draggable={false}
               />
               <div
@@ -315,26 +322,34 @@ export const Gallery = () => {
   const { isLight } = useTheme();
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [showAllGrid, setShowAllGrid] = useState(false);
+  const [revealedIndices, setRevealedIndices] = useState<Set<number>>(() => new Set());
 
   const indexMap = new Map<string, number>();
   allImages.forEach((item, idx) => {
     if (!indexMap.has(item.src)) indexMap.set(item.src, idx);
   });
 
+  const handleSelectPhoto = (index: number) => {
+    setRevealedIndices((prev) => {
+      if (prev.has(index)) return prev;
+      const next = new Set(prev);
+      next.add(index);
+      return next;
+    });
+    setSelectedIndex(index);
+  };
+
   useEffect(() => {
     if (selectedIndex === null) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setSelectedIndex(null);
-      else if (e.key === "ArrowRight")
-        setSelectedIndex((prev) =>
-          prev !== null ? (prev + 1) % allImages.length : null
-        );
-      else if (e.key === "ArrowLeft")
-        setSelectedIndex((prev) =>
-          prev !== null
-            ? (prev - 1 + allImages.length) % allImages.length
-            : null
-        );
+      else if (e.key === "ArrowRight") {
+        const nextIdx = (selectedIndex + 1) % allImages.length;
+        handleSelectPhoto(nextIdx);
+      } else if (e.key === "ArrowLeft") {
+        const prevIdx = (selectedIndex - 1 + allImages.length) % allImages.length;
+        handleSelectPhoto(prevIdx);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -381,31 +396,42 @@ export const Gallery = () => {
           </motion.div>
 
           {/* Marquee vs All-Photos Grid Switcher */}
-          <div className="inline-flex items-center gap-1 p-1 rounded-full border border-[#252830] bg-[#0B0D10] self-start md:self-end">
-            <button
-              type="button"
-              onClick={() => setShowAllGrid(false)}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono text-[11px] font-semibold uppercase tracking-wider transition-all ${
-                !showAllGrid
-                  ? "light-dark-pill bg-[#246BFD] text-white"
-                  : "text-[#9A9CA3] hover:text-white"
-              }`}
-            >
-              <Layers className="w-3.5 h-3.5" />
-              <span>MOVING STREAM</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowAllGrid(true)}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono text-[11px] font-semibold uppercase tracking-wider transition-all ${
-                showAllGrid
-                  ? "light-dark-pill bg-[#246BFD] text-white"
-                  : "text-[#9A9CA3] hover:text-white"
-              }`}
-            >
-              <Grid className="w-3.5 h-3.5" />
-              <span>ALL ({allImages.length})</span>
-            </button>
+          <div className="flex flex-wrap items-center gap-2 self-start md:self-end">
+            {revealedIndices.size > 0 && (
+              <button
+                type="button"
+                onClick={() => setRevealedIndices(new Set())}
+                className="px-3.5 py-1.5 rounded-full border border-[#252830] bg-[#0B0D10] font-mono text-[11px] font-semibold uppercase tracking-wider text-[#9A9CA3] hover:text-white hover:border-[#246BFD] transition-all cursor-pointer"
+              >
+                RESET B&amp;W ({revealedIndices.size})
+              </button>
+            )}
+            <div className="inline-flex items-center gap-1 p-1 rounded-full border border-[#252830] bg-[#0B0D10]">
+              <button
+                type="button"
+                onClick={() => setShowAllGrid(false)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono text-[11px] font-semibold uppercase tracking-wider transition-all ${
+                  !showAllGrid
+                    ? "light-dark-pill bg-[#246BFD] text-white"
+                    : "text-[#9A9CA3] hover:text-white"
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5" />
+                <span>MOVING STREAM</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowAllGrid(true)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono text-[11px] font-semibold uppercase tracking-wider transition-all ${
+                  showAllGrid
+                    ? "light-dark-pill bg-[#246BFD] text-white"
+                    : "text-[#9A9CA3] hover:text-white"
+                }`}
+              >
+                <Grid className="w-3.5 h-3.5" />
+                <span>ALL ({allImages.length})</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -425,8 +451,9 @@ export const Gallery = () => {
             images={rows[0]}
             duration={150}
             height="h-44 md:h-52"
-            onSelect={setSelectedIndex}
+            onSelect={handleSelectPhoto}
             indexMap={indexMap}
+            revealedSet={revealedIndices}
             isLight={isLight}
           />
           <MarqueeRow
@@ -434,16 +461,18 @@ export const Gallery = () => {
             duration={170}
             reverse
             height="h-40 md:h-48"
-            onSelect={setSelectedIndex}
+            onSelect={handleSelectPhoto}
             indexMap={indexMap}
+            revealedSet={revealedIndices}
             isLight={isLight}
           />
           <MarqueeRow
             images={rows[2]}
             duration={160}
             height="h-44 md:h-52"
-            onSelect={setSelectedIndex}
+            onSelect={handleSelectPhoto}
             indexMap={indexMap}
+            revealedSet={revealedIndices}
             isLight={isLight}
           />
           <MarqueeRow
@@ -451,38 +480,47 @@ export const Gallery = () => {
             duration={180}
             reverse
             height="h-40 md:h-48"
-            onSelect={setSelectedIndex}
+            onSelect={handleSelectPhoto}
             indexMap={indexMap}
+            revealedSet={revealedIndices}
             isLight={isLight}
           />
         </div>
       ) : (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
-            {allImages.map((img, idx) => (
-              <motion.button
-                key={`${img.label}-${idx}`}
-                type="button"
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.25, delay: Math.min((idx % 24) * 0.015, 0.35) }}
-                onClick={() => setSelectedIndex(idx)}
-                className="group relative aspect-square rounded-xl overflow-hidden border border-[#252830] bg-[#12151B] hover:border-[#246BFD] transition-all cursor-pointer"
-              >
-                <img
-                  src={img.src}
-                  alt={img.label}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#050505]/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
-                  <span className="font-mono text-[10px] text-white truncate">
-                    {img.label}
-                  </span>
-                </div>
-              </motion.button>
-            ))}
+            {allImages.map((img, idx) => {
+              const isRevealed = revealedIndices.has(idx);
+              return (
+                <motion.button
+                  key={`${img.label}-${idx}`}
+                  type="button"
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.25, delay: Math.min((idx % 24) * 0.015, 0.35) }}
+                  onClick={() => handleSelectPhoto(idx)}
+                  aria-label={`View ${img.label} in color`}
+                  className="group relative aspect-square rounded-xl overflow-hidden border border-[#252830] bg-[#12151B] hover:border-[#246BFD] transition-all cursor-pointer"
+                >
+                  <img
+                    src={img.src}
+                    alt={img.label}
+                    loading="lazy"
+                    decoding="async"
+                    className={`w-full h-full object-cover group-hover:scale-105 transition-all duration-500 ${
+                      isRevealed
+                        ? "grayscale-0 brightness-100 contrast-100"
+                        : "grayscale brightness-[0.82] contrast-125"
+                    }`}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#050505]/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
+                    <span className="font-mono text-[10px] text-white truncate">
+                      {img.label}
+                    </span>
+                  </div>
+                </motion.button>
+              );
+            })}
           </div>
         </div>
       )}
@@ -510,7 +548,7 @@ export const Gallery = () => {
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                setSelectedIndex(
+                handleSelectPhoto(
                   (selectedIndex - 1 + allImages.length) % allImages.length
                 );
               }}
@@ -541,7 +579,7 @@ export const Gallery = () => {
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                setSelectedIndex((selectedIndex + 1) % allImages.length);
+                handleSelectPhoto((selectedIndex + 1) % allImages.length);
               }}
               aria-label="Next photo"
               className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 p-3 rounded-full border border-[#252830] bg-[#0B0D10] text-white hover:border-[#246BFD] transition-colors z-10"
