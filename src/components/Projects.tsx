@@ -6,6 +6,10 @@ import exvoriqBg from "@/assets/exvoriq-bg.jpg";
 import onenationBg from "@/assets/onenation-bg.jpg";
 import routinexBg from "@/assets/routinex-bg.jpg";
 import holdmintBg from "@/assets/holdmint-bg.jpg";
+import skyguardBg from "@/assets/skyguard-bg.jpg";
+import ajinavaEdgeBg from "@/assets/ajinava-edge-bg.jpg";
+import chandaCollectionBg from "@/assets/chandacollection-bg.jpg";
+import nshaBg from "@/assets/nsha-bg.jpg";
 import { useTheme } from "@/context/ThemeContext";
 
 interface ProjectItem {
@@ -105,6 +109,54 @@ const projects: ProjectItem[] = [
     demoUrl: "https://allinoneilm.netlify.app/",
     githubUrl: "https://github.com/Najishanjum",
   },
+  {
+    id: "skyguardai",
+    title: "SKYGUARD AI",
+    category: "SIH 2026 · MoES / IMD · PROBLEM SIH26073",
+    tagline: "From Raw Weather Data to Trusted Weather Intelligence",
+    description:
+      "AI-powered real-time anomaly detection, multi-observation evidence verification, consensus-based self-healing, and meteorological trust scoring for Automatic Weather Stations (AWS).",
+    tags: ["SIH 2026", "AI Anomaly Detection", "Meteorology", "React"],
+    bgImage: skyguardBg,
+    demoUrl: "https://skyguardai-six.vercel.app/",
+    githubUrl: "https://github.com/Najishanjum/Skyguardai.git",
+  },
+  {
+    id: "ajinava-edge",
+    title: "Ajinava Edge",
+    category: "WEB3 / AI COMMUNITY",
+    tagline: "Building the Decentralized Edge for Neural Youth.",
+    description:
+      "A Web3 & AI-driven community empowering the next generation through mentorship, hackathons, and real-world builder projects.",
+    tags: ["Web3", "AI Community", "React", "TypeScript"],
+    bgImage: ajinavaEdgeBg,
+    demoUrl: "https://ajinavaedgein.vercel.app/",
+    githubUrl: "https://github.com/Najishanjum/ajinavaedgein",
+  },
+  {
+    id: "chandacollection",
+    title: "ChandaCollection",
+    category: "CIVIC / COMMUNITY FINTECH",
+    tagline: "Every Chanda. Clearly Recorded.",
+    description:
+      "A simple, fast, and mobile-first Chanda management system designed specifically for Masjids and community committees in India.",
+    tags: ["TypeScript", "CSS", "JavaScript", "Mobile-First"],
+    bgImage: chandaCollectionBg,
+    demoUrl: "https://chandacollection.vercel.app/",
+    githubUrl: "https://github.com/Najishanjum/Chandacollection.git",
+  },
+  {
+    id: "nsha",
+    title: "NSHA",
+    category: "SOCIAL / YOUR SHARED SPACE",
+    tagline: "Two people. One daily challenge. Every day becomes a memory.",
+    description:
+      "Turn your conversations, photos, and little moments into a shared timeline you'll keep forever.",
+    tags: ["TypeScript", "CSS", "250+ Users", "Shared Timeline"],
+    bgImage: nshaBg,
+    demoUrl: "https://nsha-two.vercel.app/welcome",
+    githubUrl: "https://github.com/Najishanjum/NSHA.git",
+  },
 ];
 
 export const Projects = () => {
@@ -162,7 +214,7 @@ export const Projects = () => {
           {/* Undo / Redo / Forward / Backward Navigation Buttons */}
           <div className="flex items-center gap-3">
             <span className="font-mono text-xs tracking-wider text-[#9A9CA3] mr-2">
-              PAIR <strong className="text-white">0{currentPairIndex + 1}</strong> / 0{totalPairs}
+              PAIR <strong className="text-white">{String(currentPairIndex + 1).padStart(2, "0")}</strong> / {String(totalPairs).padStart(2, "0")}
             </span>
 
             {/* Undo / Prev Pair Button */}
@@ -273,7 +325,7 @@ export const Projects = () => {
                           [ {project.category} ]
                         </span>
                         <span className="font-mono text-xs text-[#9A9CA3]">
-                          0{globalIndex}
+                          {String(globalIndex).padStart(2, "0")}
                         </span>
                       </div>
 
