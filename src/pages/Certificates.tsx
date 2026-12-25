@@ -66,6 +66,14 @@ import passHhGoaBuilder from "@/assets/pass-hh-goa-builder.jpg";
 import passSyndicateHackathon from "@/assets/pass-syndicate-hackathon.png";
 import passCryptoWorldsFair from "@/assets/pass-crypto-worlds-fair.jpg";
 import passDevconIndia from "@/assets/pass-devcon-india.png";
+import passDevfestBhopal2026 from "@/assets/pass-devfest-bhopal-2026.jpg";
+import passEthindia2026 from "@/assets/pass-ethindia-2026.jpg";
+import passArmoriqFlowState from "@/assets/pass-armoriq-flow-state.jpg";
+import passMetropolisBuilder from "@/assets/pass-metropolis-builder.jpg";
+import passSolanaEcosystemCall from "@/assets/pass-solana-ecosystem-call.jpg";
+import passStudio1Buildathon2026 from "@/assets/pass-studio1-buildathon-2026.jpg";
+import passSolanaBp26 from "@/assets/pass-solana-bp26.jpg";
+import passLoudCreator from "@/assets/pass-loud-creator.jpg";
 
 interface Certificate {
   id: number;
@@ -292,6 +300,62 @@ interface Pass {
 }
 
 const passes: Pass[] = [
+  {
+    id: 19,
+    title: "DevFest Bhopal 2026 — Attendee Pass",
+    issuer: "Google Developer Groups Cloud Bhopal",
+    description: "Official attendee ticket for DevFest Bhopal 2026 (22 Nov 2026) — Central India's largest developer gathering with 600+ builders, AI workshops & Google tech demos.",
+    image: passDevfestBhopal2026,
+  },
+  {
+    id: 20,
+    title: "ETHIndia 2026 — Attendee Pass",
+    issuer: "ETHIndia · Devfolio",
+    description: "Official ETHIndia 2026 attendee badge via Devfolio — joining thousands of Ethereum builders, researchers, and founders.",
+    image: passEthindia2026,
+  },
+  {
+    id: 21,
+    title: "ArmorIQ Flow State — Builder Card",
+    issuer: "ArmorIQ",
+    description: "Official Builder Card for ArmorIQ Flow State (10–17 Oct 2026, Edition 01) — building autonomous AI agents that act while staying verifiable and controlled.",
+    image: passArmoriqFlowState,
+  },
+  {
+    id: 22,
+    title: "Metropolis — Backend Developer Card",
+    issuer: "Metropolis",
+    description: "Metropolis developer profile card highlighting full-stack & backend skills across Python, React, JavaScript, Node.js, MySQL, and Solidity.",
+    image: passMetropolisBuilder,
+  },
+  {
+    id: 23,
+    title: "Solana Ecosystem Call — Community Card",
+    issuer: "The Solana Ecosystem Call",
+    description: "Custom Solana Ecosystem Call collectible badge for @najish_anjum from the global Solana builder community.",
+    image: passSolanaEcosystemCall,
+  },
+  {
+    id: 24,
+    title: "Studio1 Buildathon 2026 — Hacker Pass",
+    issuer: "Studio1",
+    description: "Official Hacker Pass for Studio1 Buildathon 2026 (Dec 12–26, 2026) — shipping creative products in the 2026 Edition.",
+    image: passStudio1Buildathon2026,
+  },
+  {
+    id: 25,
+    title: "Solana Breakpoint 2026 (BP26) — Pass",
+    issuer: "Solana · AjinavaEdge",
+    description: "Solana Breakpoint 2026 (15–17 Nov 2026, London UK) credential representing AjinavaEdge.",
+    image: passSolanaBp26,
+  },
+  {
+    id: 26,
+    title: "LoudFi — Bronze Creator Pass",
+    issuer: "LoudFi · Pass No 000245",
+    description: "Verified LoudFi Bronze Creator Pass (Pass No 000245, issued Dec 2026) for @Najish_anjum.",
+    image: passLoudCreator,
+  },
   {
     id: 1,
     title: "NASA Artemis II Boarding Pass",
