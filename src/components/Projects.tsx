@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ExternalLink, Github, ArrowUpRight, Play, ArrowLeft, ArrowRight, RotateCcw, RotateCw } from "lucide-react";
-import shopGenieBg from "@/assets/shopgenie-bg.webp";
+import separaBg from "@/assets/separa-bg.jpg";
+import exvoriqBg from "@/assets/exvoriq-bg.jpg";
+import onenationBg from "@/assets/onenation-bg.jpg";
 import routinexBg from "@/assets/routinex-bg.jpg";
-import spacehabitatxBg from "@/assets/spacehabitatx-bg.jpg";
+import holdmintBg from "@/assets/holdmint-bg.jpg";
 import { useTheme } from "@/context/ThemeContext";
 
 interface ProjectItem {
@@ -44,52 +46,62 @@ const projects: ProjectItem[] = [
     githubUrl: "https://github.com/Najishanjum",
   },
   {
-    id: "bitezy",
-    title: "Bitezy / DinerChain",
-    category: "WEB3 / SOLANA PROTOCOL",
-    tagline: "Decentralized Restaurant Booking & On-Chain Loyalty Ecosystem",
-    description: "A Solana-based dining infrastructure enabling decentralized table reservations, trustless loyalty tokens, and transparent booking payments.",
-    tags: ["Solana", "Rust", "Web3", "Smart Contracts"],
-    githubUrl: "https://github.com/Najishanjum/Dinerchain-main",
+    id: "separa",
+    title: "SEPARA",
+    category: "WEB3 / AGENT SECURITY",
+    tagline: "Your agent can think. You stay in control.",
+    description:
+      "Give autonomous agents the ability to propose payments while keeping private keys, spending policies, and independent human approvals completely isolated.",
+    tags: ["ERC-4337", "ERC-7715", "Multichain EVM", "TypeScript"],
+    bgImage: separaBg,
+    demoUrl: "https://separa-jade.vercel.app/",
+    githubUrl: "https://github.com/Najishanjum/SEPARA.git",
   },
   {
-    id: "spacehabitatx",
-    title: "Space HabitatX",
-    category: "FRONTIER TECH / RESEARCH",
-    tagline: "Sustainable Orbital Habitats & Life Support Systems Concept",
-    description: "Award-nominated futuristic concept developed for hackathon challenges exploring sustainable extraterrestrial living architectures.",
-    tags: ["Concept Engineering", "Systems Design", "React"],
-    bgImage: spacehabitatxBg,
-    demoUrl: "https://space-habitatx.netlify.app/",
-    githubUrl: "https://github.com/Najishanjum",
+    id: "exvoriq",
+    title: "EXVORIQ",
+    category: "ARCHITECTURE / BRAND STUDIO",
+    tagline: "We build spaces that make brands stand apart.",
+    description:
+      "From concept to construction, we create exhibition spaces that attract attention, communicate your brand, and leave lasting impressions.",
+    tags: ["React", "TypeScript", "Tailwind CSS", "UI/UX Architecture"],
+    bgImage: exvoriqBg,
+    demoUrl: "https://exvoriq.vercel.app/",
+    githubUrl: "https://github.com/Najishanjum/EXVORIQ.git",
+  },
+  {
+    id: "holdmint",
+    title: "HoldMint",
+    category: "SOLANA DEVNET / NON-CUSTODIAL VAULT PROTOCOL",
+    tagline: "YOUR MONEY. YOUR RULES. ZERO ACCIDENTS.",
+    description:
+      "Every incoming USDC payment is automatically divided into Spend, Tax, and Savings vaults at the source of payment. Tax funds are smart-contract protected and released only to your approved payee.",
+    tags: ["Solana", "USDC", "Smart Contracts", "Non-Custodial", "React"],
+    bgImage: holdmintBg,
+    demoUrl: "https://holdmint.vercel.app/",
+    githubUrl: "https://github.com/Najishanjum/Holdmint.git",
   },
   {
     id: "routinex",
-    title: "Routine X",
+    title: "RoutineX",
     category: "PRODUCTIVITY / SYSTEMS",
-    tagline: "Intelligent Habit Orchestration & Daily Optimization Engine",
-    description: "High-focus productivity system engineered to break down complex objectives into quantifiable daily execution rituals.",
-    tags: ["React", "State Architecture", "UX Engineering"],
+    tagline: "Plan Better. Stay Consistent.",
+    description:
+      "Productivity & routine management system helping users build daily habits, track tasks, and optimize routines.",
+    tags: ["React", "TypeScript", "Habit Tracking", "UX Engineering"],
     bgImage: routinexBg,
-    githubUrl: "https://github.com/Najishanjum",
-  },
-  {
-    id: "shopgenie",
-    title: "ShopGenie",
-    category: "AI / E-COMMERCE",
-    tagline: "Intelligent Recommendation & Conversational Retail Platform",
-    description: "Smart e-commerce system leveraging machine learning recommenders and natural language product discovery.",
-    tags: ["Django", "Python", "React", "PostgreSQL"],
-    bgImage: shopGenieBg,
-    githubUrl: "https://github.com/Najishanjum",
+    demoUrl: "https://routinex-six.vercel.app/",
+    githubUrl: "https://github.com/Najishanjum/daily-routinex.git",
   },
   {
     id: "onenation",
     title: "One Nation One Service",
     category: "NATIONAL IMPACT / CIVIC TECH",
     tagline: "Unified Digital India Public & Citizen Services Portal",
-    description: "A team innovation initiative unifying essential citizen resources, emergency assistance protocols, and civic grievance resolution.",
+    description:
+      "A team innovation initiative unifying essential citizen resources, emergency assistance protocols, and civic grievance resolution.",
     tags: ["Civic Tech", "React", "Full Stack", "Public Infrastructure"],
+    bgImage: onenationBg,
     demoUrl: "https://allinoneilm.netlify.app/",
     githubUrl: "https://github.com/Najishanjum",
   },
