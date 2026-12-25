@@ -262,17 +262,17 @@ const MarqueeRow = ({
               type="button"
               onClick={() => onSelect(globalIdx)}
               aria-label={`View ${img.label} in color`}
-              className={`group/card relative ${height} flex-shrink-0 overflow-hidden rounded-2xl border transition-all duration-300 hover:scale-[1.03] hover:z-10 focus:outline-none cursor-pointer ${
+              className={`group/card relative ${height} flex-shrink-0 overflow-hidden rounded-2xl border transition-all duration-300 ease-out hover:scale-[1.08] hover:-translate-y-1.5 hover:z-20 focus:outline-none cursor-pointer ${
                 isLight
-                  ? "border-[#E5E5E5] bg-white hover:border-[#2563EB] shadow-[0_8px_24px_-12px_rgba(17,17,17,0.12)]"
-                  : "border-[#252830] bg-[#12151B] hover:border-[#246BFD]"
+                  ? "border-[#E5E5E5] bg-white hover:border-[#2563EB] shadow-[0_8px_24px_-12px_rgba(17,17,17,0.12)] hover:shadow-[0_20px_40px_-12px_rgba(37,99,235,0.35)]"
+                  : "border-[#252830] bg-[#12151B] hover:border-[#246BFD] hover:shadow-[0_20px_40px_-12px_rgba(36,107,253,0.45)]"
               }`}
             >
               <img
                 src={img.src}
                 alt={img.label}
                 decoding="async"
-                className={`h-full w-auto object-cover transition-all duration-500 ${
+                className={`h-full w-auto object-cover transition-all duration-300 ease-out group-hover/card:grayscale-0 group-hover/card:brightness-100 group-hover/card:contrast-100 group-hover/card:scale-[1.04] ${
                   isRevealed
                     ? "grayscale-0 brightness-100 contrast-100"
                     : "grayscale brightness-[0.82] contrast-125"
@@ -500,14 +500,14 @@ export const Gallery = () => {
                   transition={{ duration: 0.25, delay: Math.min((idx % 24) * 0.015, 0.35) }}
                   onClick={() => handleSelectPhoto(idx)}
                   aria-label={`View ${img.label} in color`}
-                  className="group relative aspect-square rounded-xl overflow-hidden border border-[#252830] bg-[#12151B] hover:border-[#246BFD] transition-all cursor-pointer"
+                  className="group relative aspect-square rounded-xl overflow-hidden border border-[#252830] bg-[#12151B] hover:border-[#246BFD] hover:scale-[1.06] hover:-translate-y-1 hover:z-10 hover:shadow-[0_18px_36px_-10px_rgba(36,107,253,0.45)] transition-all duration-300 ease-out cursor-pointer"
                 >
                   <img
                     src={img.src}
                     alt={img.label}
                     loading="lazy"
                     decoding="async"
-                    className={`w-full h-full object-cover group-hover:scale-105 transition-all duration-500 ${
+                    className={`w-full h-full object-cover group-hover:scale-105 group-hover:grayscale-0 group-hover:brightness-100 group-hover:contrast-100 transition-all duration-300 ease-out ${
                       isRevealed
                         ? "grayscale-0 brightness-100 contrast-100"
                         : "grayscale brightness-[0.82] contrast-125"
