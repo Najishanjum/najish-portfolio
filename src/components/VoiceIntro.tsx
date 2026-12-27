@@ -146,6 +146,10 @@ export const VoiceIntro = () => {
               ? "bg-white/95 hover:bg-[#F2F3F5] border-[#E5E5E5] hover:border-[#2563EB] text-[#2563EB]"
               : "bg-[#0B0D10]/90 hover:bg-[#12151B] border-[#252830] hover:border-[#246BFD] text-[#246BFD]"
           }`}
+          style={{
+            bottom: "calc(6rem + env(safe-area-inset-bottom, 0px))",
+            left: "calc(1.5rem + env(safe-area-inset-left, 0px))",
+          }}
         >
           {muted ? (
             <VolumeX

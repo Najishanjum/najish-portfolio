@@ -178,6 +178,18 @@
     -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
     line-height: 1.6;
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+
+  #root {
+    overflow-x: clip;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
   }
 
   /* Smooth 450ms color/surface transitions on interactive theme toggle */

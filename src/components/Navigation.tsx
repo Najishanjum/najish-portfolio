@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, ArrowUpRight, Github, Linkedin, Play } from "lucide-react";
+import { Menu, X, ArrowUpRight, Github, Linkedin, Play, Download } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useTheme } from "@/context/ThemeContext";
+import { usePWA } from "@/context/PWAContext";
 
 const navItems = [
   { label: "About", href: "#about" },
@@ -30,6 +31,7 @@ interface NavigationProps {
 
 export const Navigation = ({ onReplayIntro }: NavigationProps) => {
   const { isLight } = useTheme();
+  const { canInstall, isStandalone, promptInstall } = usePWA();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
@@ -87,10 +89,15 @@ export const Navigation = ({ onReplayIntro }: NavigationProps) => {
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           isScrolled
             ? isLight
-              ? "bg-[#FAFAF8]/85 backdrop-blur-xl border-b border-[#E5E5E5] py-3.5 shadow-[0_6px_25px_-12px_rgba(17,17,17,0.08)]"
-              : "bg-[#050505]/90 backdrop-blur-xl border-b border-[#252830] py-3.5"
-            : "bg-transparent py-5"
+              ? "bg-[#FAFAF8]/85 backdrop-blur-xl border-b border-[#E5E5E5] pb-3.5 shadow-[0_6px_25px_-12px_rgba(17,17,17,0.08)]"
+              : "bg-[#050505]/90 backdrop-blur-xl border-b border-[#252830] pb-3.5"
+            : "bg-transparent pb-5"
         }`}
+        style={{
+          paddingTop: isScrolled
+            ? "calc(0.875rem + env(safe-area-inset-top, 0px))"
+            : "calc(1.25rem + env(safe-area-inset-top, 0px))",
+        }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
@@ -227,6 +234,22 @@ export const Navigation = ({ onReplayIntro }: NavigationProps) => {
                 </a>
               ))}
 
+              {canInstall && !isStandalone && (
+                <button
+                  type="button"
+                  onClick={() => void promptInstall()}
+                  aria-label="Install App"
+                  title="Install App"
+                  className={`w-9 h-9 flex items-center justify-center rounded-full border transition-all cursor-pointer ${
+                    isLight
+                      ? "border-[#E5E5E5] bg-white text-[#454545] hover:text-[#2563EB] hover:border-[#2563EB]"
+                      : "border-[#1A1A1A] bg-[#080808]/80 text-[#A0A0A0] hover:text-white hover:border-[#383838]"
+                  }`}
+                >
+                  <Download className="h-4 w-4" />
+                </button>
+              )}
+
               <ThemeToggle />
 
               <a
@@ -248,6 +271,22 @@ export const Navigation = ({ onReplayIntro }: NavigationProps) => {
 
             {/* Mobile Controls + Theme Toggle */}
             <div className="flex items-center gap-2 lg:hidden">
+              {canInstall && !isStandalone && (
+                <button
+                  type="button"
+                  onClick={() => void promptInstall()}
+                  aria-label="Install App"
+                  title="Install App"
+                  className={`w-9 h-9 flex items-center justify-center rounded-full border transition-colors cursor-pointer ${
+                    isLight
+                      ? "border-[#E5E5E5] bg-white text-[#111111] hover:border-[#2563EB] hover:text-[#2563EB]"
+                      : "border-[#252830] bg-[#0B0D10] text-white hover:border-[#246BFD]"
+                  }`}
+                >
+                  <Download className="h-4 w-4" />
+                </button>
+              )}
+
               <ThemeToggle />
 
               <a
@@ -383,6 +422,24 @@ export const Navigation = ({ onReplayIntro }: NavigationProps) => {
                   ))}
                 </div>
               </div>
+
+              {canInstall && !isStandalone && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    void promptInstall();
+                  }}
+                  className={`w-full py-3 text-xs font-mono font-bold uppercase tracking-wider rounded-xl border flex items-center justify-center gap-2 cursor-pointer ${
+                    isLight
+                      ? "border-[#2563EB]/40 bg-[#2563EB]/10 text-[#2563EB] hover:bg-[#2563EB] hover:text-white"
+                      : "border-[#246BFD]/50 bg-[#246BFD]/10 text-[#4D8DFF] hover:bg-[#246BFD] hover:text-white"
+                  }`}
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>INSTALL APP</span>
+                </button>
+              )}
 
               {onReplayIntro && (
                 <button

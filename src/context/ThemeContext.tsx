@@ -60,6 +60,11 @@ function applyThemeToDOM(theme: Theme, withTransition = false) {
   root.classList.toggle("light", theme === "light");
   root.classList.toggle("dark", theme === "dark");
   root.style.colorScheme = theme;
+
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) {
+    themeMeta.setAttribute("content", theme === "light" ? "#FAFAF8" : "#050505");
+  }
 }
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({

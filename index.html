@@ -2,10 +2,18 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Najish Anjum — AI/ML Developer, Full-Stack &amp; Web3 Builder</title>
     <meta name="description" content="Portfolio of Najish Anjum (&lt;NA /&gt;) — AI/ML Developer, Full-Stack Engineer, and Web3 Builder. Building real products at the intersection of AI, full-stack engineering, and blockchain.">
     <meta name="author" content="Najish Anjum" />
+
+    <!-- PWA Meta Tags & Web App Manifest -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#050505" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Najish" />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Najish Anjum — AI/ML Developer, Full-Stack &amp; Web3 Builder">
@@ -48,6 +56,10 @@
           root.classList.toggle("light", theme === "light");
           root.classList.toggle("dark", theme === "dark");
           root.style.colorScheme = theme;
+          var metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) {
+            metaTheme.setAttribute("content", theme === "light" ? "#FAFAF8" : "#050505");
+          }
         } catch (e) {
           document.documentElement.setAttribute("data-theme", "dark");
           document.documentElement.classList.add("dark");

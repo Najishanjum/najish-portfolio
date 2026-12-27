@@ -48,6 +48,10 @@ export const ViewCounter = () => {
           exit={{ opacity: 0, y: 20 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
           className="fixed bottom-6 left-6 z-40 group cursor-default"
+          style={{
+            bottom: "calc(1.5rem + env(safe-area-inset-bottom, 0px))",
+            left: "calc(1.5rem + env(safe-area-inset-left, 0px))",
+          }}
         >
           <div
             className={`flex items-center gap-2.5 px-3.5 py-2 rounded-full border shadow-lg transition-all duration-300 ${

@@ -5,6 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { PWAProvider } from "@/context/PWAContext";
+import { PWAOverlays } from "@/components/PWAOverlays";
 import { CinematicBackground } from "@/components/CinematicBackground";
 import { ScrollProgressBar } from "@/components/ScrollProgressBar";
 import { PageTransition } from "@/components/PageTransition";
@@ -71,18 +73,21 @@ const AnimatedRoutes = () => {
 
 const App = () => (
   <ThemeProvider>
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <ScrollProgressBar />
-        <CinematicBackground />
-        <BrowserRouter>
-          <AnimatedRoutes />
-          <NAChatBot />
-        </BrowserRouter>
-      </TooltipProvider>
-    </QueryClientProvider>
+    <PWAProvider>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <ScrollProgressBar />
+          <CinematicBackground />
+          <BrowserRouter>
+            <AnimatedRoutes />
+            <NAChatBot />
+          </BrowserRouter>
+          <PWAOverlays />
+        </TooltipProvider>
+      </QueryClientProvider>
+    </PWAProvider>
   </ThemeProvider>
 );
 

@@ -160,7 +160,7 @@ export const BadgesCarousel3D = ({ passes, onCardClick }: Props) => {
 
         {/* Carousel stage — taller for full pass visibility */}
         <div
-          className="relative h-[640px] md:h-[720px] flex items-center justify-center select-none"
+          className="relative h-[640px] md:h-[720px] flex items-center justify-center select-none touch-pan-y"
           style={{ perspective: "1800px" }}
           onPointerDown={onPointerDown}
           onPointerUp={onPointerUp}
@@ -214,7 +214,7 @@ export const BadgesCarousel3D = ({ passes, onCardClick }: Props) => {
                       ? { duration: 4, repeat: Infinity, ease: "easeInOut" }
                       : { duration: 0.3 }
                   }
-                  className="relative w-[300px] md:w-[360px] h-[560px] md:h-[640px] rounded-[24px] overflow-hidden group flex flex-col"
+                  className="relative w-[300px] max-w-[calc(100vw-2.5rem)] md:w-[360px] h-[560px] md:h-[640px] rounded-[24px] overflow-hidden group flex flex-col"
                   style={{
                     background: isLight
                       ? "linear-gradient(145deg, rgba(255,255,255,0.96), rgba(242,243,245,0.9))"

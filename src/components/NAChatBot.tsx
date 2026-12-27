@@ -160,6 +160,10 @@ export const NAChatBot = () => {
                 ? "bg-white border-[#2563EB] shadow-[0_12px_30px_-6px_rgba(37,99,235,0.3)]"
                 : "bg-[#0B0D10] border-[#246BFD] shadow-[0_4px_25px_rgba(36,107,253,0.35)]"
             }`}
+            style={{
+              bottom: "calc(1.5rem + env(safe-area-inset-bottom, 0px))",
+              right: "calc(1.5rem + env(safe-area-inset-right, 0px))",
+            }}
             aria-label="Open AI Assistant"
           >
             <img src={naChatbotLogo} alt="NA ChatBot" className="w-10 h-10 rounded-full object-cover" />
@@ -180,11 +184,15 @@ export const NAChatBot = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 30, scale: 0.95 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className={`fixed bottom-6 right-6 z-[80] w-[380px] max-w-[calc(100vw-2rem)] h-[550px] max-h-[calc(100vh-4rem)] flex flex-col rounded-[24px] overflow-hidden border shadow-2xl backdrop-blur-xl ${
+            className={`fixed bottom-6 right-6 z-[80] w-[380px] max-w-[calc(100vw-2rem)] h-[550px] max-h-[calc(100dvh-5rem)] flex flex-col rounded-[24px] overflow-hidden border shadow-2xl backdrop-blur-xl ${
               isLight
                 ? "border-[#E5E5E5] bg-white/95 text-[#111111] shadow-[0_24px_60px_-15px_rgba(17,17,17,0.18)]"
                 : "border-[#252830] bg-[#0B0D10]/95 text-white"
             }`}
+            style={{
+              bottom: "calc(1.5rem + env(safe-area-inset-bottom, 0px))",
+              right: "calc(1rem + env(safe-area-inset-right, 0px))",
+            }}
           >
             {/* Header */}
             <div
