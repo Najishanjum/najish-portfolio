@@ -249,7 +249,7 @@ export const PWAOverlays = () => {
                 onClick={() => setShowIOSGuide(false)}
                 className={`mt-5 w-full py-2.5 rounded-full font-mono text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
                   isLight
-                    ? "bg-[#111111] text-white hover:bg-[#2563EB]"
+                    ? "light-dark-pill bg-[#111111] text-white hover:bg-[#2563EB]"
                     : "bg-white text-[#050505] hover:bg-[#F2F2F2]"
                 }`}
               >
