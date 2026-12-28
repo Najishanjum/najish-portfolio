@@ -9,10 +9,12 @@
 | Layer | Technologies |
 | :--- | :--- |
 | **Core Runtime & UI** | React 18, TypeScript 5, Vite 5 (SWC), React Router DOM v6 |
-| **Styling & Design System** | Tailwind CSS 3, CSS Custom Properties, shadcn/ui, Radix UI Primitives |
+| **PWA & Offline Support** | Web App Manifest (`manifest.webmanifest`), Custom Service Worker (`sw.js`), Offline Fallback (`offline.html`), Safe-Area & Standalone Install Flow |
+| **Styling & Design System** | Tailwind CSS 3, CSS Custom Properties (Dark + Swiss Editorial Light Theme), shadcn/ui, Radix UI Primitives |
 | **Animation & Motion** | GSAP 3 + ScrollTrigger, Framer Motion 12, HTML5 Canvas Particle Engine |
-| **Typography & Icons** | Space Grotesk, Inter, DM Serif Display, Manrope, JetBrains Mono, Lucide Icons, React Icons (`si`, `vsc`) |
+| **Typography & Icons** | Space Grotesk, Inter, DM Serif Display, Manrope, JetBrains Mono, Anton, Lucide Icons, React Icons (`si`, `vsc`) |
 | **Backend & AI Services** | Supabase Edge Functions (`na-chatbot`, `najish-ai`, `weather`, `send-contact-email`, `certificate-action`) |
+| **Deployment & Hosting** | Vercel (`vercel.json` SPA rewrites + Service Worker & Manifest headers) |
 | **State, Data & Export** | TanStack React Query, GitHub Contributions API, `html2canvas`, `jsPDF`, `react-markdown` |
 
 ---
@@ -24,6 +26,8 @@ The application is structured as a layered single-page React + TypeScript archit
 ```mermaid
 flowchart TB
     subgraph Root["Root Shell (src/App.tsx)"]
+        Theme["ThemeProvider (Dark #050505 / Light #FAFAF8 + dynamic theme-color)"]
+        PWA["PWAProvider + PWAOverlays (SW Lifecycle, Install Prompt, Update Toast)"]
         Progress["ScrollProgressBar (Framer useScroll)"]
         Bg["CinematicBackground + ParticleField (Canvas 2D + GSAP)"]
         Bot["NAChatBot (Persistent Fixed AI Assistant + NajishAI Voice)"]
@@ -69,13 +73,18 @@ flowchart TB
 najish-portfolio/
 ├── public/
 │   ├── docs/                        # Portfolio & README preview screenshots
+│   ├── icons/                       # Branded 192x192, 512x512 & maskable PWA icons
 │   ├── images/                      # Profile & ambient media assets
-│   └── resume/                      # Najish_Anjum_Resume.pdf
+│   ├── resume/                      # Najish_Anjum_Resume.pdf
+│   ├── apple-touch-icon.png         # 180x180 iOS Home Screen icon
+│   ├── manifest.webmanifest         # PWA manifest (standalone, theme & icons)
+│   ├── offline.html                 # Theme-aware branded offline fallback page
+│   └── sw.js                        # Service worker (shell, assets & safe bypasses)
 ├── src/
-│   ├── assets/                      # Project backgrounds, event badges & certificates
+│   ├── assets/                      # Project visuals, event photos, badges & certs
 │   ├── components/
 │   │   ├── ui/                      # Radix / shadcn-ui component primitives
-│   │   ├── CinematicBackground.tsx  # Continuous #050505 atmosphere & cursor spotlight
+│   │   ├── CinematicBackground.tsx  # Continuous #050505 / #FAFAF8 atmosphere & spotlight
 │   │   ├── ParticleField.tsx        # Responsive GPU-friendly Canvas starfield
 │   │   ├── ScrollProgressBar.tsx    # Top viewport reading progress indicator
 │   │   ├── PageTransition.tsx       # Route enter/exit blur-glide wrapper
@@ -84,14 +93,20 @@ najish-portfolio/
 │   │   ├── About.tsx                # Bio narrative & 4 core engineering pillars
 │   │   ├── Projects.tsx             # Selected AI, Web3 & Full-Stack projects
 │   │   ├── Experience.tsx           # Chronological roles & grouped OSS/Campus card
-│   │   ├── TechStack.tsx            # Pure-black tech stack section
-│   │   ├── TechStackMarquee.tsx     # Seamless LTR infinite monochrome logo strip
+│   │   ├── TechStack.tsx            # Tech stack section (dark/light aware)
+│   │   ├── TechStackMarquee.tsx     # Seamless LTR infinite logo strip (tap to color)
 │   │   ├── GitHubActivity.tsx       # Contribution heatmap & streak dashboard
+│   │   ├── Gallery.tsx              # 168-photo 4-row marquee (B&W -> color on hover/tap)
 │   │   ├── BadgesCarousel3D.tsx     # Interactive 3D perspective pass carousel
 │   │   ├── NAChatBot.tsx            # Persistent AI assistant with SSE streaming
 │   │   ├── NajishAI.tsx             # Interactive voice AI integration
+│   │   ├── PWAOverlays.tsx          # Deployment update toast & iOS install modal
+│   │   ├── ThemeToggle.tsx          # Animated dark/light theme switcher
 │   │   ├── VisitingCard.tsx         # Exportable digital card (PDF / PNG)
 │   │   └── Contact.tsx              # Direct transmission form & social links
+│   ├── context/
+│   │   ├── PWAContext.tsx           # SW registration, install prompt & update state
+│   │   └── ThemeContext.tsx         # Global dark/light state + theme-color meta sync
 │   ├── hooks/
 │   │   └── useGitHubContributions.ts # Live API + calibrated 1,491-commit streak model
 │   ├── integrations/supabase/       # Typed Supabase client
@@ -102,8 +117,9 @@ najish-portfolio/
 │   │   ├── Resume.tsx               # Embedded PDF viewer & download page
 │   │   └── NotFound.tsx             # Custom 404 protocol view
 │   ├── App.tsx                      # Root providers, global background, routes & chatbot
-│   └── index.css                    # Design tokens, typography & marquee keyframes
-└── supabase/functions/              # Serverless Edge Functions
+│   └── index.css                    # Design tokens, typography, theme & safe-area CSS
+├── supabase/functions/              # Serverless Edge Functions
+└── vercel.json                      # Vercel SPA rewrites + PWA cache headers
 ```
 
 ---
@@ -137,6 +153,31 @@ Mounted at the root router layer (`src/App.tsx`) so the assistant button remains
 - **Live GitHub Streak & Contribution Matrix (`GitHubActivity`)**: Queries live contribution data with deterministic fallback calibrated to **1,491 contributions**, computing Current Streak, Longest Streak, and Active Days dynamically.
 - **Global Persistent AI Chatbot (`NAChatBot`)**: Streams responses via Server-Sent Events (`na-chatbot` Edge Function), renders Markdown replies, includes quick-prompt chips and `NajishAI` voice mode, and stays fixed across all pages.
 - **Exportable Visiting Card (`VisitingCard`)**: Generates downloadable PNG and A4 PDF digital cards directly in the browser using `html2canvas` and `jsPDF`.
+- **Dual Theme System (`ThemeContext`)**: Preserves the cinematic `#050505` dark identity while supporting a Swiss editorial `#FAFAF8` light theme with persisted user preference and live `<meta name="theme-color">` synchronization.
+- **Monochrome Photo Gallery (`Gallery`)**: Showcases 168 event & community photos across 4 continuous alternating marquee rows (`MOVING STREAM`) and a full grid (`ALL (168)`), rendering monochrome by default and revealing true color on hover or tap.
+
+---
+
+## Progressive Web App (PWA) Architecture
+
+The portfolio ships as an installable, Vercel-compatible PWA with zero extra runtime dependencies:
+
+| Feature | Implementation |
+| :--- | :--- |
+| **Web App Manifest** | [public/manifest.webmanifest](public/manifest.webmanifest) — `name: "Najish Anjum Portfolio"`, `short_name: "Najish"`, `display: "standalone"`, `theme_color: "#050505"`, `background_color: "#050505"` |
+| **Icons & Apple Touch** | `192x192`, `512x512`, `maskable` (`192x192` & `512x512` in `public/icons/`), plus `180x180` `/apple-touch-icon.png` |
+| **Caching Strategy (`public/sw.js`)** | **Cache-First** for immutable Vite `/assets/*.js` & `*.css` + icons · **Network-First** with cached shell / `/offline.html` fallback for navigations · **Stale-While-Revalidate** (capped at 80 entries) for same-origin static images & Google Fonts |
+| **Safe Network Exclusions** | Never intercepts or caches non-`GET`, `Range` requests, `Authorization` headers, `.mp4`/`.webm`/`.pdf`, `.supabase.co`, `/functions/`, `/rest/`, `/auth/`, `/storage/`, `/api/`, or `/_vercel/` |
+| **Deployment Updates** | `vercel.json` serves `/sw.js` with `Cache-Control: no-cache, no-store, must-revalidate` + `Service-Worker-Allowed: /`; `PWAContext` surfaces an **Update Available -> Reload** toast via `SKIP_WAITING` |
+| **Install Flow & Safe Areas** | Captures `beforeinstallprompt` for Desktop/Android, displays an iOS Safari **Add to Home Screen** guide modal, hides the install button automatically in standalone mode, and applies `env(safe-area-inset-*)` padding for notched devices |
+
+### Installing the App
+
+- **Android (Chrome / Edge)**: Open **https://najishanjum-portfolio.vercel.app/** and tap the **Install (`↓`)** button in the navbar (or **INSTALL APP** in the mobile menu) → **Install**.
+- **iOS / iPadOS (Safari)**: Open in **Safari**, tap **Share** → **Add to Home Screen** → **Add** (or tap the navbar `↓` button for step-by-step prompts).
+- **Desktop (Chrome / Edge)**: Click the navbar **Install (`↓`)** icon or the browser address-bar install button → **Install**.
+
+*(Note: PWA features require HTTPS in production or `vite preview` locally; Service Workers do not cache during `vite dev` HMR and browsers hide install prompts in Incognito/Private windows.)*
 
 ---
 
