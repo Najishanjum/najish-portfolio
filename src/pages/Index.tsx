@@ -10,6 +10,7 @@ import { GitHubActivity } from "@/components/GitHubActivity";
 import { FeaturedVideo } from "@/components/FeaturedVideo";
 import { Gallery } from "@/components/Gallery";
 import { Devcon8India } from "@/components/Devcon8India";
+import { PricingSection } from "@/components/PricingSection";
 import { Testimonials } from "@/components/Testimonials";
 import { VisitingCard } from "@/components/VisitingCard";
 import { Contact } from "@/components/Contact";
@@ -65,6 +66,7 @@ const Index = () => {
           <FeaturedVideo />
           <Gallery />
           <Devcon8India />
+          <PricingSection />
           <Testimonials />
           <VisitingCard />
           <Contact />
