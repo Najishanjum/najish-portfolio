@@ -1,36 +1,40 @@
-import type { PricingPackage } from "@/config/pricing";
+import type { PricingPackage } from "@/lib/payment-config";
 
 export type PaymentMode = "demo" | "razorpay";
 
 export type PaymentStatusState =
-  | "idle"
+  | "ready"
   | "processing"
-  | "success"
+  | "redirecting"
+  | "pending_verification"
+  | "confirmed"
   | "failed"
   | "cancelled";
 
 export interface CollaborationFormValues {
   fullName: string;
   email: string;
+  projectName: string;
   projectDescription: string;
+  projectTimeline: string;
 }
 
 export interface CheckoutSessionRequest {
   pkg: PricingPackage;
   customer: CollaborationFormValues;
-  simulateOutcome?: "success" | "failed" | "cancelled";
+  simulateOutcome?: "confirmed" | "failed" | "cancelled";
 }
 
 export interface CheckoutResult {
-  status: Exclude<PaymentStatusState, "idle" | "processing">;
+  status: Exclude<PaymentStatusState, "ready" | "processing">;
   mode: PaymentMode;
   isDemo: boolean;
   referenceId: string;
   packageId: PricingPackage["id"];
   packageName: string;
-  displayPriceUsd: number;
-  chargedCurrency?: "USD" | "INR";
-  chargedAmountDisplay?: string;
+  displayPriceAmount: number;
+  currency: PricingPackage["currency"];
+  redirectUrl?: string;
   message: string;
   timestampIso: string;
 }

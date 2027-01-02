@@ -3,12 +3,14 @@ import {
   AlertTriangle,
   Ban,
   CheckCircle2,
+  Clock,
   Copy,
   Check,
+  ExternalLink,
   Loader2,
   RotateCcw,
 } from "lucide-react";
-import type { PricingPackage } from "@/config/pricing";
+import { formatPackagePrice, type PricingPackage } from "@/lib/payment-config";
 import type { CheckoutResult, PaymentStatusState } from "@/lib/payments/types";
 import { useTheme } from "@/context/ThemeContext";
 
@@ -18,6 +20,7 @@ interface PaymentStatusProps {
   result: CheckoutResult | null;
   customerName: string;
   customerEmail: string;
+  projectName: string;
   onRetry: () => void;
   onEditDetails: () => void;
   onClose: () => void;
@@ -29,6 +32,7 @@ export const PaymentStatus = ({
   result,
   customerName,
   customerEmail,
+  projectName,
   onRetry,
   onEditDetails,
   onClose,
@@ -43,7 +47,8 @@ export const PaymentStatus = ({
     setTimeout(() => setCopiedRef(false), 1800);
   };
 
-  if (status === "processing") {
+  if (status === "processing" || status === "redirecting") {
+    const isRedirect = status === "redirecting";
     return (
       <div className="py-10 px-2 flex flex-col items-center text-center space-y-4">
         <div
@@ -57,28 +62,140 @@ export const PaymentStatus = ({
         </div>
         <div className="space-y-1.5">
           <p className="font-mono text-xs uppercase tracking-widest text-[#D4AF37]">
-            DEMO MODE — SIMULATING CHECKOUT
+            {isRedirect ? "REDIRECTING TO RAZORPAY" : "DEMO SIMULATION IN PROGRESS"}
           </p>
           <h4
             className={`font-grotesk text-lg font-semibold ${
               isLight ? "text-[#111111]" : "text-white"
             }`}
           >
-            Processing {pkg.name} (${pkg.priceUsd} USD)
+            {pkg.name} ({formatPackagePrice(pkg)})
           </h4>
           <p
             className={`text-sm max-w-sm ${
               isLight ? "text-[#454545]" : "text-[#A4A7AF]"
             }`}
           >
-            Simulating checkout locally. No card data or real charge is executed.
+            {isRedirect
+              ? "Opening Razorpay-hosted HTTPS checkout in a secure tab..."
+              : "Simulating checkout state locally. No real payment is executed."}
           </p>
         </div>
       </div>
     );
   }
 
-  if (status === "success" && result) {
+  if (status === "pending_verification" && result) {
+    return (
+      <div className="py-4 space-y-5">
+        <div className="flex flex-col items-center text-center space-y-3">
+          <div
+            className={`w-14 h-14 rounded-full border flex items-center justify-center ${
+              isLight
+                ? "border-[#C69C2E]/60 bg-[#D4AF37]/12 text-[#8A6508]"
+                : "border-[#D4AF37]/60 bg-[#D4AF37]/12 text-[#F5D061]"
+            }`}
+          >
+            <Clock className="w-7 h-7" />
+          </div>
+
+          <span
+            className={`inline-flex items-center px-3 py-1 rounded-full border font-mono text-[10px] font-semibold uppercase tracking-widest ${
+              isLight
+                ? "border-[#C69C2E]/50 bg-[#D4AF37]/10 text-[#8A6508]"
+                : "border-[#D4AF37]/45 bg-[#D4AF37]/10 text-[#F5D061]"
+            }`}
+          >
+            PAYMENT PENDING VERIFICATION
+          </span>
+
+          <h4
+            className={`font-display text-2xl tracking-tight ${
+              isLight ? "text-[#111111]" : "text-white"
+            }`}
+          >
+            Awaiting Manual or Webhook Verification
+          </h4>
+
+          <p
+            className={`text-sm max-w-md leading-relaxed ${
+              isLight ? "text-[#454545]" : "text-[#A4A7AF]"
+            }`}
+          >
+            Automatic verification is not available for standalone Razorpay link redirects. Do not consider this session paid until confirmed via Razorpay Dashboard or server webhook.
+          </p>
+        </div>
+
+        <div
+          className={`rounded-2xl border p-4 space-y-2 text-xs font-mono ${
+            isLight
+              ? "bg-[#FAFAF8] border-[#E5E5E5] text-[#454545]"
+              : "bg-[#12151B] border-[#252830] text-[#A4A7AF]"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span>SESSION REF</span>
+            <span className={isLight ? "text-[#111111]" : "text-white"}>
+              {result.referenceId}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span>PACKAGE</span>
+            <span>
+              {result.packageName} ({formatPackagePrice(pkg)})
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span>PROJECT</span>
+            <span className="truncate max-w-[220px]">{projectName}</span>
+          </div>
+        </div>
+
+        {result.redirectUrl && (
+          <a
+            href={result.redirectUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full border font-mono text-xs font-semibold uppercase tracking-wider transition-colors ${
+              isLight
+                ? "border-[#C69C2E]/60 text-[#8A6508] hover:bg-[#D4AF37]/10"
+                : "border-[#D4AF37]/50 text-[#F5D061] hover:bg-[#D4AF37]/10"
+            }`}
+          >
+            <span>Re-open Razorpay Checkout</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        )}
+
+        <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+          <button
+            type="button"
+            onClick={onEditDetails}
+            className={`flex-1 py-2.5 px-4 rounded-full border font-mono text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+              isLight
+                ? "border-[#E5E5E5] text-[#454545] hover:border-[#111111] hover:text-[#111111]"
+                : "border-[#252830] text-[#A4A7AF] hover:border-white hover:text-white"
+            }`}
+          >
+            Back to Form
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className={`flex-1 py-2.5 px-4 rounded-full font-mono text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+              isLight
+                ? "light-dark-pill bg-[#111111] text-white hover:bg-[#1E1E1E]"
+                : "bg-white text-[#050505] hover:bg-[#F2F2F2]"
+            }`}
+          >
+            Done
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (status === "confirmed" && result) {
     return (
       <div className="py-4 space-y-5">
         <div className="flex flex-col items-center text-center space-y-3">
@@ -99,7 +216,9 @@ export const PaymentStatus = ({
                 : "border-[#D4AF37]/45 bg-[#D4AF37]/10 text-[#F5D061]"
             }`}
           >
-            DEMO CONFIRMATION — NO REAL PAYMENT
+            {result.isDemo
+              ? "DEMO CONFIRMATION — NOT A REAL PAYMENT"
+              : "PAYMENT CONFIRMED"}
           </span>
 
           <h4
@@ -107,8 +226,9 @@ export const PaymentStatus = ({
               isLight ? "text-[#111111]" : "text-white"
             }`}
           >
-            Demo Session Recorded
+            {result.isDemo ? "Demo Simulation Confirmed" : "Payment Confirmed"}
           </h4>
+
           <p
             className={`text-sm max-w-md ${
               isLight ? "text-[#454545]" : "text-[#A4A7AF]"
@@ -118,7 +238,6 @@ export const PaymentStatus = ({
           </p>
         </div>
 
-        {/* Demo summary box */}
         <div
           className={`rounded-2xl border p-4 space-y-2.5 text-xs font-mono ${
             isLight
@@ -127,14 +246,14 @@ export const PaymentStatus = ({
           }`}
         >
           <div className="flex items-center justify-between gap-2">
-            <span>DEMO REFERENCE</span>
+            <span>{result.isDemo ? "DEMO REFERENCE" : "PAYMENT REF"}</span>
             <button
               type="button"
               onClick={handleCopyRef}
               className={`inline-flex items-center gap-1.5 font-semibold cursor-pointer ${
                 isLight ? "text-[#111111]" : "text-white"
               }`}
-              title="Copy demo reference"
+              title="Copy reference"
             >
               <span>{result.referenceId}</span>
               {copiedRef ? (
@@ -147,8 +266,12 @@ export const PaymentStatus = ({
           <div className="flex items-center justify-between gap-2">
             <span>PACKAGE</span>
             <span className={isLight ? "text-[#111111] font-semibold" : "text-white font-semibold"}>
-              {result.packageName} (${result.displayPriceUsd} USD · Demo)
+              {result.packageName} ({formatPackagePrice(pkg)} · {result.isDemo ? "Demo" : "Live"})
             </span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span>PROJECT</span>
+            <span className="truncate max-w-[220px]">{projectName}</span>
           </div>
           <div className="flex items-center justify-between gap-2">
             <span>REQUESTED BY</span>
@@ -168,7 +291,7 @@ export const PaymentStatus = ({
                 : "border-[#252830] text-[#A4A7AF] hover:border-white hover:text-white"
             }`}
           >
-            Test Another Outcome
+            Back to Form
           </button>
           <button
             type="button"
@@ -194,14 +317,14 @@ export const PaymentStatus = ({
             <AlertTriangle className="w-6 h-6" />
           </div>
           <span className="font-mono text-[10px] uppercase tracking-widest text-red-400">
-            DEMO MODE — SIMULATED FAILURE
+            PAYMENT FAILED OR UNAVAILABLE
           </span>
           <h4
             className={`font-display text-2xl ${
               isLight ? "text-[#111111]" : "text-white"
             }`}
           >
-            Simulated Payment Failed
+            {result?.isDemo ? "Simulated Payment Failed" : "Checkout Not Completed"}
           </h4>
           <p
             className={`text-sm max-w-md ${
@@ -209,7 +332,7 @@ export const PaymentStatus = ({
             }`}
           >
             {result?.message ||
-              "The simulated payment did not succeed. No real funds were charged."}
+              "The payment did not succeed or link setup is pending. No charge was made."}
           </p>
         </div>
 
@@ -224,7 +347,7 @@ export const PaymentStatus = ({
             }`}
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Retry Demo Checkout</span>
+            <span>Retry</span>
           </button>
           <button
             type="button"
@@ -235,7 +358,7 @@ export const PaymentStatus = ({
                 : "border-[#252830] text-[#A4A7AF] hover:border-white hover:text-white"
             }`}
           >
-            Back to Details
+            Back to Form
           </button>
         </div>
       </div>
@@ -260,14 +383,14 @@ export const PaymentStatus = ({
               isLight ? "text-[#777777]" : "text-[#9A9CA3]"
             }`}
           >
-            DEMO MODE — CHECKOUT CANCELLED
+            PAYMENT CANCELLED
           </span>
           <h4
             className={`font-display text-2xl ${
               isLight ? "text-[#111111]" : "text-white"
             }`}
           >
-            Session Cancelled
+            Checkout Cancelled
           </h4>
           <p
             className={`text-sm max-w-md ${
@@ -275,7 +398,7 @@ export const PaymentStatus = ({
             }`}
           >
             {result?.message ||
-              "You cancelled the demo checkout flow. No action was taken."}
+              "You cancelled the payment flow before completion."}
           </p>
         </div>
 
@@ -289,7 +412,7 @@ export const PaymentStatus = ({
                 : "bg-white text-[#050505] hover:bg-[#F2F2F2]"
             }`}
           >
-            Resume Session
+            Resume
           </button>
           <button
             type="button"

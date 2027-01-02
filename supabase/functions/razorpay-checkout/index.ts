@@ -20,7 +20,7 @@ interface ServerPriceSpec {
 }
 
 const AUTHORITATIVE_PRICE_TABLE: Record<PackageId, ServerPriceSpec> = {
-  starter: { packageName: "STARTER", usdCents: 100, inrPaise: 9000 },
+  starter: { packageName: "STARTER", usdCents: 1000, inrPaise: 90000 },
   builder: { packageName: "BUILDER", usdCents: 5000, inrPaise: 450000 },
   partner: { packageName: "PARTNER", usdCents: 10000, inrPaise: 900000 },
 };

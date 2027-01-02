@@ -11,21 +11,20 @@ function generateDemoReference(tierId: string): string {
 }
 
 /**
- * Phase 1 Demo Payment Adapter.
- * Uses local mock state only — never requests card details, never charges real money,
- * and never transmits real payment credentials or official receipts.
+ * Phase 1 Demo Payment Simulator.
+ * Uses local mock state only — never requests card details, never processes real payments,
+ * and never represents simulated outcomes as confirmed Razorpay transactions.
  */
 export const demoPaymentAdapter: PaymentGatewayAdapter = {
   mode: "demo",
   isLiveEnabled: false,
 
   async executeCheckout(request: CheckoutSessionRequest): Promise<CheckoutResult> {
-    const { pkg, simulateOutcome = "success" } = request;
+    const { pkg, simulateOutcome = "confirmed" } = request;
     const timestampIso = new Date().toISOString();
     const referenceId = generateDemoReference(pkg.id);
 
-    // Simulated async gateway latency
-    await new Promise((resolve) => setTimeout(resolve, 950));
+    await new Promise((resolve) => setTimeout(resolve, 850));
 
     if (simulateOutcome === "cancelled") {
       return {
@@ -35,9 +34,10 @@ export const demoPaymentAdapter: PaymentGatewayAdapter = {
         referenceId,
         packageId: pkg.id,
         packageName: pkg.name,
-        displayPriceUsd: pkg.priceUsd,
+        displayPriceAmount: pkg.priceAmount,
+        currency: pkg.currency,
         message:
-          "Demo session was cancelled before completion. No payment was attempted.",
+          "Demo simulation cancelled before completion. No payment was attempted.",
         timestampIso,
       };
     }
@@ -50,23 +50,25 @@ export const demoPaymentAdapter: PaymentGatewayAdapter = {
         referenceId,
         packageId: pkg.id,
         packageName: pkg.name,
-        displayPriceUsd: pkg.priceUsd,
+        displayPriceAmount: pkg.priceAmount,
+        currency: pkg.currency,
         message:
-          "Simulated payment failure (Demo Test State). You can retry or cancel safely.",
+          "Simulated failure state (Demo Mode only). No real funds were touched.",
         timestampIso,
       };
     }
 
     return {
-      status: "success",
+      status: "confirmed",
       mode: "demo",
       isDemo: true,
       referenceId,
       packageId: pkg.id,
       packageName: pkg.name,
-      displayPriceUsd: pkg.priceUsd,
+      displayPriceAmount: pkg.priceAmount,
+      currency: pkg.currency,
       message:
-        "Demo simulation completed. No real payment was processed and no official payment receipt was issued.",
+        "Demo simulation completed locally. This is NOT a real Razorpay transaction or official payment receipt.",
       timestampIso,
     };
   },

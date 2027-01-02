@@ -1,6 +1,10 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, Check, Sparkles } from "lucide-react";
-import type { PricingPackage } from "@/config/pricing";
+import { ArrowUpRight, Check, Clock, Sparkles } from "lucide-react";
+import {
+  formatPackagePrice,
+  isPackageCheckoutReady,
+  type PricingPackage,
+} from "@/lib/payment-config";
 import { useTheme } from "@/context/ThemeContext";
 
 interface PricingCardProps {
@@ -13,6 +17,7 @@ export const PricingCard = ({ pkg, index, onSelect }: PricingCardProps) => {
   const { isLight } = useTheme();
   const prefersReducedMotion = useReducedMotion();
   const isFeatured = Boolean(pkg.featured);
+  const checkoutReady = isPackageCheckoutReady(pkg);
 
   return (
     <motion.article
@@ -35,20 +40,19 @@ export const PricingCard = ({ pkg, index, onSelect }: PricingCardProps) => {
             : "border-[#252830] bg-transparent hover:border-[#D4AF37]/55 hover:shadow-[0_22px_55px_-22px_rgba(212,175,55,0.16)]"
       }`}
     >
-      {/* Subtle golden corner aura (restrained black/white + gold only) */}
+      {/* Subtle golden corner aura (monochrome + gold only) */}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 rounded-[28px] transition-opacity duration-500 ${
           isFeatured ? "opacity-100" : "opacity-0 group-hover:opacity-100"
         }`}
         style={{
-          background: isLight
-            ? "radial-gradient(circle at 88% 8%, rgba(212, 175, 55, 0.12), transparent 52%)"
-            : "radial-gradient(circle at 88% 8%, rgba(212, 175, 55, 0.11), transparent 52%)",
+          background:
+            "radial-gradient(circle at 88% 8%, rgba(212, 175, 55, 0.11), transparent 52%)",
         }}
       />
 
-      {/* Animated subtle top hairline glow */}
+      {/* Animated top hairline glow */}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-x-8 top-0 h-px transition-opacity duration-500 ${
@@ -107,14 +111,15 @@ export const PricingCard = ({ pkg, index, onSelect }: PricingCardProps) => {
                 isLight ? "text-[#111111]" : "text-white"
               }`}
             >
-              ${pkg.priceUsd}
+              {pkg.currency === "INR" ? "₹" : "$"}
+              {pkg.priceAmount}
             </span>
             <span
               className={`font-mono text-xs uppercase tracking-wider ${
                 isLight ? "text-[#777777]" : "text-[#9A9CA3]"
               }`}
             >
-              USD &middot; {pkg.billingType}
+              {pkg.currency} &middot; {pkg.billingType}
             </span>
           </div>
 
@@ -163,8 +168,30 @@ export const PricingCard = ({ pkg, index, onSelect }: PricingCardProps) => {
         </ul>
       </div>
 
-      {/* Action CTA */}
-      <div className="relative z-10 mt-8 pt-2">
+      {/* Action CTA & Checkout Readiness Status */}
+      <div className="relative z-10 mt-8 pt-2 space-y-3">
+        <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
+          {checkoutReady ? (
+            <span
+              className={`inline-flex items-center gap-1.5 ${
+                isLight ? "text-[#8A6508]" : "text-[#F5D061]"
+              }`}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]" />
+              <span>Ready to pay ({formatPackagePrice(pkg)})</span>
+            </span>
+          ) : (
+            <span
+              className={`inline-flex items-center gap-1.5 ${
+                isLight ? "text-[#777777]" : "text-[#9A9CA3]"
+              }`}
+            >
+              <Clock className="w-3 h-3 shrink-0" />
+              <span>Payment setup pending</span>
+            </span>
+          )}
+        </div>
+
         <button
           type="button"
           onClick={() => onSelect(pkg)}

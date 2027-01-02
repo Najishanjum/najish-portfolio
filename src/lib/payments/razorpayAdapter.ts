@@ -1,3 +1,4 @@
+import { isPackageCheckoutReady } from "@/lib/payment-config";
 import type {
   CheckoutResult,
   CheckoutSessionRequest,
@@ -5,14 +6,9 @@ import type {
 } from "./types";
 
 /**
- * Future Razorpay Client Adapter (Phase 2 — Inactive in Phase 1).
- *
- * Security invariants enforced before live activation:
- * 1. Never accept or trust client-supplied prices; server looks up packageId in an authoritative price table.
- * 2. Never embed Razorpay secret keys in frontend bundles.
- * 3. Verify merchant account international USD eligibility; if charging INR instead of USD,
- *    the server must return the authoritative INR order amount and disclose it explicitly before checkout.
- * 4. Confirm payment completion strictly on the server via HMAC-SHA256 signature verification and webhooks.
+ * Razorpay Checkout Link Adapter.
+ * Only permits redirecting to pre-verified HTTPS package links in payment-config.ts.
+ * Link-based redirects transition to `pending_verification` — never `confirmed` client-side.
  */
 export const razorpayPaymentAdapter: PaymentGatewayAdapter = {
   mode: "razorpay",
@@ -20,17 +16,38 @@ export const razorpayPaymentAdapter: PaymentGatewayAdapter = {
 
   async executeCheckout(request: CheckoutSessionRequest): Promise<CheckoutResult> {
     const { pkg } = request;
+    const timestampIso = new Date().toISOString();
+
+    if (!isPackageCheckoutReady(pkg) || !pkg.razorpayPaymentUrl) {
+      return {
+        status: "failed",
+        mode: "razorpay",
+        isDemo: false,
+        referenceId: `PENDING-SETUP-${pkg.id.toUpperCase()}`,
+        packageId: pkg.id,
+        packageName: pkg.name,
+        displayPriceAmount: pkg.priceAmount,
+        currency: pkg.currency,
+        message:
+          pkg.pendingReason ||
+          "Payment setup pending: no verified reusable Razorpay link is configured for this package.",
+        timestampIso,
+      };
+    }
+
     return {
-      status: "failed",
+      status: "pending_verification",
       mode: "razorpay",
       isDemo: false,
-      referenceId: `UNAVAILABLE-${pkg.id.toUpperCase()}`,
+      referenceId: `RZP-REDIRECT-${pkg.id.toUpperCase()}-${Date.now().toString(36).toUpperCase()}`,
       packageId: pkg.id,
       packageName: pkg.name,
-      displayPriceUsd: pkg.priceUsd,
+      displayPriceAmount: pkg.priceAmount,
+      currency: pkg.currency,
+      redirectUrl: pkg.razorpayPaymentUrl,
       message:
-        "Live Razorpay checkout is disabled in Phase 1. Set NEXT_PUBLIC_PAYMENT_MODE=demo to test the simulation flow.",
-      timestampIso: new Date().toISOString(),
+        "Redirected to Razorpay-hosted checkout. Automatic server verification is not yet active for standalone Payment Links.",
+      timestampIso,
     };
   },
 };
